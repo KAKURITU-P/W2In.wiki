@@ -52,7 +52,7 @@ W2IN.off(type, callback?);  // W2IN を返す
 | `transport` | `TransportStateEvent` | 接続状態の変化 |
 | `viewport` | `Viewport & {v,type}` | `viewport.changed` |
 | `permissions` | `PermissionsChangedEvent` | 承認・剥奪 |
-| `capabilities` | `string[]` | 能力リスト（**`.d.ts` には未宣言**。下記注意） |
+| `capabilities` | `string[]` | ランタイム能力リスト（SDK レベルの派生イベント） |
 | `released` | `InputReleasedEvent` | 一括解放 |
 | `storage` | `StorageValueEvent \| StorageAckEvent` | 保存応答 |
 | `document` | `DocumentResultEvent` | 文書操作の結果 |
@@ -60,7 +60,7 @@ W2IN.off(type, callback?);  // W2IN を返す
 | `pong` | `PongEvent` | `ping` 応答 |
 | `*` | `(type, payload)` | すべてのイベント |
 
-> **注意**: `capabilities` イベントは SDK の実装（`_native` / `on`）が出しますが、0.1 の `w2in-sdk.d.ts` の `W2inEvents` には宣言されていません。仕様で定義された公開イベントとして扱う前に、原本を確認してください。ここでは SDK 実装の挙動として記載しています。
+> **補足**: `capabilities` は `session.ready.capabilities` から SDK が派生して発火するイベントで、`W2inEvents` に `capabilities: string[]` として宣言されています（`sdk/w2in-sdk.d.ts`）。プロトコル上に `capabilities` という独立したワイヤメッセージ種別はありません。
 
 ### イベントの流れ
 

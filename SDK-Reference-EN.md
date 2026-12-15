@@ -52,7 +52,7 @@ W2IN.off(type, callback?);  // returns W2IN
 | `transport` | `TransportStateEvent` | Connection state changes |
 | `viewport` | `Viewport & {v,type}` | On `viewport.changed` |
 | `permissions` | `PermissionsChangedEvent` | Approval or revocation |
-| `capabilities` | `string[]` | Capability list (**not declared in `.d.ts`**; see below) |
+| `capabilities` | `string[]` | Runtime capability list (an SDK-level derived event) |
 | `released` | `InputReleasedEvent` | Bulk release |
 | `storage` | `StorageValueEvent \| StorageAckEvent` | Storage responses |
 | `document` | `DocumentResultEvent` | Document operation result |
@@ -60,7 +60,7 @@ W2IN.off(type, callback?);  // returns W2IN
 | `pong` | `PongEvent` | `ping` response |
 | `*` | `(type, payload)` | Every event |
 
-> **Note**: The `capabilities` event is emitted by the SDK implementation (`_native` / `on`), but is not declared in `W2inEvents` in `w2in-sdk.d.ts` 0.1. Check the source before relying on it as a public event. It is documented here as SDK implementation behaviour.
+> **Note**: `capabilities` is an event the SDK derives from `session.ready.capabilities`; it is declared as `capabilities: string[]` in `W2inEvents` (`sdk/w2in-sdk.d.ts`). There is no independent `capabilities` wire message type in the protocol.
 
 ### Event flow
 

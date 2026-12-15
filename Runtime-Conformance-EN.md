@@ -120,7 +120,6 @@ Do not claim:
 - Message-size inconsistency ([Protocol](Protocol-EN#8-known-message-size-inconsistency)).
 - WebView vendor differences are not fully absorbed.
 - `session.ready.limits` may have extra implementation fields.
-- The `capabilities` event is not declared in the SDK `.d.ts`.
 - Extension mechanism, lifecycle events and chunked transfer are proposals.
 - No accessibility audit or performance evaluation.
 
