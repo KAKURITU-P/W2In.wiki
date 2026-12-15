@@ -2,7 +2,7 @@
 
 [English](Input-Examples-EN) | **日本語**
 
-> **位置付け**: 開発者向けの例。W2IN 0.1 / protocol v1、公式 SDK 0.1 の API のみを使用。参照コミット `e985a50`。
+> **位置付け**: 開発者向けの例。package 0.1 / protocol v1、公式 SDK 0.1 の API のみを使用。参照コミット `e1abd50`。
 > **注意**: 例は読みやすさのための抜粋です。エラー処理・権限の有無・ホスト接続を実際の Input で確認してください。
 
 ## 1. キーボードパッド（修飾キー対応）
@@ -248,6 +248,7 @@ async function importPreset() {
 
 - `storage.document` 権限とユーザー操作が必要。
 - 同時に 1 件だけ保留できる。
+- 現行 SDK はキャンセル時に `Error` で reject するため `catch` に入る。将来の SDK は結果を返す可能性があるため `cancelled` も確認している。
 - 最大 256 KiB の UTF-8 テキスト。
 
 ## 8. よくある間違い

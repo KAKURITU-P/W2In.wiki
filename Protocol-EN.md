@@ -2,7 +2,7 @@
 
 **English** | [日本語](Protocol)
 
-> **Scope**: Specification explanation. Normative sources: `docs/04-protocol.md` and `schemas/protocol.schema.json`; numeric values are authoritative in `runtime-core/.../Protocol.kt`. Reference commit `e985a50`.
+> **Scope**: Specification explanation. Normative sources: `spec/02-protocol.md` and `schemas/protocol.schema.json`; numeric values are authoritative in `runtime-core/.../Protocol.kt`. Reference commit `e1abd50`.
 > **Legend**: MUST / SHOULD / MAY are specification requirements. "Reference implementation" means W2IN Box behaviour.
 
 ## 1. Transport-independent
@@ -17,6 +17,7 @@ The Android reference implementation uses `W2INNative.post(String) -> String`, e
 - Unknown **fields** may be ignored (MAY)
 - Unknown `type` values MUST be rejected
 - `v` is 1 only; other values are rejected
+- Individual payload maxima (e.g. 64 KiB for `storage.set`, 256 KiB for documents) do not replace the message limit. The effective limit is the smaller of the two (§8)
 
 ## 2. Envelope
 
@@ -205,22 +206,75 @@ sequenceDiagram
 
 </details>
 
-## 8. Known message-size inconsistency
+## 8. Size-limit contract
 
-Current limits recorded in `docs/19-specification-maturation.md` §19.15:
+From `spec/02-protocol.md` §4.9. W2IN distinguishes the **whole message** from an **individual payload**.
 
-- Client → runtime message: **16 KiB**
-- `storage.set` value: **64 KiB**
-- Document text: **256 KiB**
-- Runtime → web events have no equivalent 16 KiB check
+| Layer | Limit | Unit | Applies to |
+| --- | --- | --- | --- |
+| Whole control message | 16 KiB | UTF-8 JSON bytes | Both directions, excluding events with bulk payloads |
+| Storage value | 64 KiB | Decoded UTF-8 | One key; 256 KiB total per package |
+| Document text | 256 KiB | Decoded UTF-8 | Open result and save request |
+| Clipboard text | 8 KiB | Decoded UTF-8 | `clipboard.write` |
+| Share text | 16 KiB | Decoded UTF-8 | `share.text` |
+| Text | 64 code points | Unicode | `text` |
 
-So the ordinary JSON bridge cannot carry a full 64 KiB storage value or a 256 KiB document body from the client, while the runtime can send a 256 KiB document result to the page. **The limits are inconsistent.**
-
-Design for the effective limits. Chunked transfer (`data.begin` / `data.chunk` / `data.end` / `data.cancel`) is a proposal and is not implemented.
+- **A payload maximum does not replace the message limit.** The effective payload is at most "message limit − envelope − JSON escaping overhead".
+- Limits always count **encoded UTF-8 bytes**, not characters. Japanese is 3 bytes per character.
+- Metadata (`requestId`, `key`, `suggestedName`, `mimeType`, `subject`, ...) also consumes the message budget.
+- `session.ready.limits` values are **maxima**, not a promise that one message can carry all of them. Read them with `maxMessageBytes`.
+- Web → Runtime uses the smaller of both limits. Runtime → Web control messages MUST be at most 16 KiB; events with bulk payloads MUST stay within the corresponding payload maximum.
+- Data may be readable but not writable back (a 64 KiB storage value, a 256 KiB document). The runtime MUST NOT silently truncate. A package MUST handle this (key splitting, export, host save UI, ...).
+- Over-limit results are `message_too_large` (whole message) or `INVALID_ARGUMENT` + `detail` (payload). They do not end the session, input or RDP.
+- Chunked transfer is not required for 1.0. `docs/22-message-transfer-design.md` is a post-1.0 proposal.
 
 ## 9. Not legacy TCP
 
 This is the W2IN session layer. TCP frames to a host are not part of the W2IN specification. The reference adapter mapping is described in [Input events](Input-Events-EN).
+
+## 10. Ack and asynchronous event contract
+
+From `spec/02-protocol.md` §4.13.
+
+- Every Web → Runtime message gets exactly one synchronous ack, accepted or rejected (MUST).
+- The ack is a W2IN API-boundary contract, not a property of the underlying transport. With an asynchronous channel, the runtime or a runtime-provided adapter MUST provide ack/`requestId` correlation at the boundary. A raw asynchronous channel without an ack adapter is not a v1 W2IN message channel.
+- An ack means only that the runtime accepted or rejected the message. It does not mean host delivery, RDP effect or completion of asynchronous work.
+- Request/result correlation: `client.hello` → `session.ready`, `ping` → `pong`, `storage.get` → `storage.value`, `storage.set` → `storage.ack`, `document.open/save` → `document.result`, `input.releaseAll` → `input.released`.
+- Ack and asynchronous event order is not guaranteed. Correlate by `requestId` and do not depend on order (MUST).
+- The final result for one `requestId` is delivered once (MUST). Unknown `requestId` results are ignored (MUST).
+- Delivery checks the session generation and the page's active state (MUST). Old-generation events MUST NOT reach a new page.
+- After `session.disconnect`, no asynchronous events for that generation may be sent (MUST).
+
+## 11. Capabilities
+
+From `spec/02-protocol.md` §4.11.
+
+- In v1, a capability is an **opaque string**. Feature-detect by exact match (MUST). Ignore unknown capabilities (MUST).
+- A capability is not a permission grant. `input.keyboard` as a capability does not grant the `input.keyboard` permission.
+- v1 mixes permission names, protocol features (`text.unicode`) and transport names (`transport.legacy-tcp-v1`). The namespace is not organized yet.
+- `client.hello.capabilities` is a self-declaration by the client, not a permission or runtime guarantee.
+- Future namespace/registration rules are a proposal (`docs/19` §19.9).
+
+## 12. Required fields and defaults
+
+From `spec/02-protocol.md` §4.12.
+
+| Message | Field | Schema | v1 reference | 1.0 treatment |
+| --- | --- | --- | --- | --- |
+| `pointer.button` | `down` | Required | Defaults to `false` | Packages SHOULD be explicit. Runtimes MAY keep the v1 default |
+| `display.touch` | `enabled` | Required | Defaults to `true` | Same |
+
+- A runtime MUST NOT invent other defaults.
+- Schema-required but runtime-lenient is a recorded, intentional v1 difference.
+
+## 13. Error code and detail
+
+From `spec/02-protocol.md` §4.10.
+
+- `error.code` is the main kind; `error.detail` is supplementary detail.
+- Historically some detail values also appear in `code`. Receivers MUST accept the values listed in `schemas/protocol.schema.json`.
+- New values MAY be added. Existing values MUST NOT be removed or redefined without a protocol major change.
+- Packages SHOULD ignore unknown `code`/`detail` safely and log them.
 
 ## Read next
 

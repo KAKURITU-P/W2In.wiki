@@ -2,7 +2,7 @@
 
 [English](Permissions-and-HostServices-EN) | **日本語**
 
-> **位置付け**: 規格解説。規範原本は `docs/03-spec.md` §3.5、`docs/06-auth-permissions.md`、`docs/04-protocol.md` §4.4.6。参照コミット `e985a50`。
+> **位置付け**: 規格解説。規範原本は `spec/01-overview.md` §3.5、`spec/04-identity-permissions.md`、`spec/02-protocol.md` §4.4.6。参照コミット `e1abd50`。
 > **凡例**: MUST / SHOULD / MAY は規格要件。「参照実装」は W2IN Box の挙動。
 
 ## 1. 権限モデルの基本
@@ -19,10 +19,23 @@
 - 入力の送出には、さらに**前面の実行セッション**が必要です。
 - `capabilities`（`session.ready`）はランタイムが実装する機能の全体で、権限の付与ではありません。
 
-![???](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/permissions-and-hostservices-ja-1.svg)
+### 身元と保存の規範（W2IN 1.0）
+
+`spec/04-identity-permissions.md` §6.12 より:
+
+- ランタイムは Package ID、Trust identity、Content identity を別概念として扱う（MUST）。
+- Package ID だけを認証・分離境界にしてはならない（MUST NOT）。
+- 異なる Trust identity は、Package ID が同じでも package-private storage と origin-scoped storage を共有してはならない（MUST NOT）。
+- 同一 Trust identity の通常更新では Storage principal を維持する（MUST）。
+- 別 Trust identity への移行は明示的なユーザー承認を必要とし、空の移行先にだけコピーし、移行元を保持する（MUST）。
+- 具体的な機構（Web Origin、保存領域の分割、コンテナ等）は実装定義（MAY）。
+
+詳細は[ライフサイクルと保存領域](Lifecycle-and-Storage)と[更新とバージョン](Updates-and-Versions)。
+
+![構成図](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/permissions-and-hostservices-ja-1.svg)
 
 <details>
-<summary>Mermaid ???</summary>
+<summary>Mermaid ソース</summary>
 
 ```text
 flowchart LR

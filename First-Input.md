@@ -2,8 +2,9 @@
 
 [English](First-Input-EN) | **日本語**
 
-> **位置付け**: チュートリアル。W2IN 0.1 Beta / protocol v1、参照コミット `e985a50` に基づく。
+> **位置付け**: チュートリアル。W2IN 1.0（2026-12-15 制定）/ package 0.1 / protocol v1、参照コミット `e1abd50` に基づく。
 > このページのコードは SDK（`sdk/w2in-sdk.js`）と manifest スキーマに照らして検証しています。検証方法は[ビルド・署名・デバッグ](Build-Sign-Debug)を参照してください。
+> このチュートリアルは package `specVersion` 0.1・`protocolVersion` 1 を使います。W2IN 1.x ランタイムは 0.1 パッケージを形式・互換性の水準で受理します。参照実装は W2IN Box v1.0.0 です。
 
 ## 0. 作るもの
 

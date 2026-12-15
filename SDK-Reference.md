@@ -2,7 +2,7 @@
 
 [English](SDK-Reference-EN) | **日本語**
 
-> **位置付け**: 公式 SDK（`sdk/w2in-sdk.js` 0.1）の API リファレンス。SDK は**任意**で、規格は[プロトコル](Protocol)です。参照コミット `e985a50`。
+> **位置付け**: 公式 SDK（`sdk/w2in-sdk.js` 0.1）の API リファレンス。SDK は**任意**で、規格は[プロトコル](Protocol)です。参照コミット `e1abd50`。
 > **注意**: SDK は権限を強制しません。すべての制限はランタイムが強制します。
 
 ## 1. 読み込み
@@ -12,7 +12,7 @@
 ```
 
 - `/__w2in/sdk.js` はランタイムが配信する予約パスです。SDK をパッケージに同梱しないでください。
-- SDK のソースコメントと `.d.ts` の一部は `https://w2in.local/__w2in/sdk.js` と書いていますが、実際のパッケージ origin は `https://p-<hash>.w2in.local` で、開発者ガイドは相対パス `/__w2in/sdk.js` を使います。**相対パスを使ってください。**
+- SDK は実行環境の origin 上で相対パス `/__w2in/sdk.js` として配信されます。絶対 URL を仮定しないでください。
 - 読み込むと `window.W2IN` が公開されます。
 - 型定義は `sdk/w2in-sdk.d.ts` にあります。
 - SDK のバージョンは `W2IN.version`（`"0.1"`）で、`specVersion` とは別です。
@@ -31,7 +31,7 @@
 | `W2IN.viewport` | `Viewport \| null` | 現在の viewport |
 | `W2IN.permissions` | `string[]` | 実効権限のコピー |
 | `W2IN.capabilities` | `string[]` | ランタイム能力のコピー |
-| `W2IN.heldModifiers` | `number[]` | SDK が追跡している保持中の修飾キー |
+| `W2IN.heldModifiers` | `number[]` | SDK が追跡している保持中のキー。名前は Modifiers だが、現行 SDK は修飾キーに限らず保持中の全キーを追跡する |
 
 プロパティは読み取り専用の getter です（配列はコピーを返します）。
 
@@ -60,7 +60,9 @@ W2IN.off(type, callback?);  // W2IN を返す
 | `pong` | `PongEvent` | `ping` 応答 |
 | `*` | `(type, payload)` | すべてのイベント |
 
-> **補足**: `capabilities` は `session.ready.capabilities` から SDK が派生して発火するイベントで、`W2inEvents` に `capabilities: string[]` として宣言されています（`sdk/w2in-sdk.d.ts`）。プロトコル上に `capabilities` という独立したワイヤメッセージ種別はありません。
+> **補足**: イベント名は **SDK レベルの名前**であり、ワイヤ・メッセージ種別ではありません。対応は `ready`/`session` ← `session.ready`、`config` ← `display.config`、`transport` ← `transport.state`、`viewport` ← `viewport.changed`、`permissions` ← `permissions.changed`、`released` ← `input.released`、`storage` ← `storage.value`/`storage.ack`、`document` ← `document.result`、`error` ← `error`、`pong` ← `pong`、`capabilities` ← `session.ready.capabilities` です。
+>
+> `capabilities` は `W2inEvents` に `capabilities: string[]` として宣言されています（`sdk/w2in-sdk.d.ts:193`）。独立したワイヤメッセージはありません。`permissions` の遅延購読時の再生は `revoked: []` を伴い、現行 SDK は剥奪集合を再生のために保持していません。
 
 ### イベントの流れ
 
@@ -135,7 +137,7 @@ await W2IN.document.save(text, {
 - 既定のタイムアウトは 120 秒。
 - 権限: `storage.document`。ユーザー操作が必要。
 - 結果は `DocumentResultEvent`（`action`, `ok`, `cancelled`, `name?`, `mimeType?`, `text?`, `size?`, `error?`）。
-- キャンセルやエラーは reject されます。`cancelled` を確認してください。
+- 現行 SDK はキャンセル・失敗時に `Error` で reject します（`DocumentResultEvent` は返りません）。将来の SDK は結果を resolve する可能性があります。`document` イベントも購読してください。
 
 ## 9. 触覚・クリップボード・共有
 
@@ -183,9 +185,9 @@ if (!ack.ok) {
 
 ## 12. 制限（ランタイムが強制）
 
-| 項目 | 値 |
+| 項目 | 上限 |
 | --- | --- |
-| 1 メッセージ | 16 KiB |
+| 制御メッセージ全体 | 16 KiB（双方向。大容量ペイロードを持つイベントを除く） |
 | レート | 400 msg/s、バースト 200 |
 | 保持キー | 16 |
 | 保持ボタン | 2 |
@@ -194,8 +196,13 @@ if (!ack.ok) {
 | ホイール | ±1200 |
 | 保存 value | 64 KiB、合計 256 KiB |
 | 文書 | 256 KiB |
+| クリップボード | 8 KiB |
+| 共有 | 16 KiB |
 
-`session.ready.limits` に実行時の値が入ります（実装により追加フィールドあり）。
+- **ペイロード上限はメッセージ上限を置き換えません。** 実効上限は両者の最小値です（`spec/02-protocol.md` §4.9）。
+- `session.ready.limits` の値は上限であり、1 メッセージで同時に達成できることを意味しません。`maxMessageBytes` と併記して解釈してください。
+- 上限超過はセッション・入力・RDP を終了させません。`message_too_large` または `INVALID_ARGUMENT` + `detail` が返ります。
+- 参照実装の outbound 制御メッセージ検査は 1.0 のソースに含まれます（`docs/30` §30.2 WP-C）。公開 beta.9 APK には無く、v1.0.0 での実機確認は記録されていません。
 
 ## 13. サンプル
 
@@ -214,35 +221,35 @@ document.querySelector('#ctrl-c').addEventListener('click', () => {
 });
 ```
 
-## 14. API ?????????????
+## 14. API 一覧（引数・戻り値・権限）
 
-??????? API ??????????????????????????????????????????`document` / `clipboard` / `share` ??????????????????????
+すべての入力系 API は、権限に加えて「前面・ハンドシェイク済み・停止していないセッション」を要求します。`document` / `clipboard` / `share` は参照実装で実際のユーザー操作も要求します。
 
-| API | ?? | ??? | ???? |
+| API | 引数 | 戻り値 | 必要権限 |
 | --- | --- | --- | --- |
-| `key.down(code, extended?)` | ??????????/????????? | `Ack` | `input.keyboard` |
-| `key.up(code, extended?)` | ?? | `Ack` | `input.keyboard` |
-| `key.tap(code, extended?)` | ?? | `Ack` | `input.keyboard` |
-| `key.chord(modifiers, code)` | ?????????? | `Ack` | `input.keyboard` |
-| `text(value)` | ?????? 64 ???????? | `Ack` | `input.text` |
-| `pointer.move(dx, dy)` | ????2048? | `Ack` | `input.pointer` |
-| `pointer.button(button, down)` | `"left"`/`"right"`???? | `Ack` | `input.pointer` |
+| `key.down(code, extended?)` | スキャンコード（数値/名前）、拡張ビット | `Ack` | `input.keyboard` |
+| `key.up(code, extended?)` | 同上 | `Ack` | `input.keyboard` |
+| `key.tap(code, extended?)` | 同上 | `Ack` | `input.keyboard` |
+| `key.chord(modifiers, code)` | 修飾キーの配列、キー | `Ack` | `input.keyboard` |
+| `text(value)` | 文字列（最大 64 コードポイント） | `Ack` | `input.text` |
+| `pointer.move(dx, dy)` | 整数（±2048） | `Ack` | `input.pointer` |
+| `pointer.button(button, down)` | `"left"`/`"right"`、真偽値 | `Ack` | `input.pointer` |
 | `pointer.click(button)` | `"left"`/`"right"` | `Ack` | `input.pointer` |
-| `pointer.scroll(dx, dy)` / `pointer.wheel` | ????1200? | `Ack` | `input.scroll` |
-| `displayTouch(enabled)` | ??? | `Ack` | `input.display-touch` |
-| `releaseAll()` | ? | `Ack` | ?? |
-| `disconnect()` | ? | `Ack` | `session.disconnect` |
+| `pointer.scroll(dx, dy)` / `pointer.wheel` | 整数（±1200） | `Ack` | `input.scroll` |
+| `displayTouch(enabled)` | 真偽値 | `Ack` | `input.display-touch` |
+| `releaseAll()` | — | `Ack` | 不要 |
+| `disconnect()` | — | `Ack` | `session.disconnect` |
 | `storage.get(key)` | `^[A-Za-z0-9._-]{1,64}$` | `Promise<string \| null>` | `storage.private` |
-| `storage.set(key, value)` | ?????? | `Promise<true>` | `storage.private` |
+| `storage.set(key, value)` | 同上、文字列 | `Promise<true>` | `storage.private` |
 | `document.open(options?)` | `{mimeTypes?, timeoutMs?}` | `Promise<DocumentResultEvent>` | `storage.document` |
-| `document.save(text, options?)` | ????`{suggestedName?, mimeType?, timeoutMs?}` | `Promise<DocumentResultEvent>` | `storage.document` |
+| `document.save(text, options?)` | 文字列、`{suggestedName?, mimeType?, timeoutMs?}` | `Promise<DocumentResultEvent>` | `storage.document` |
 | `haptic.play(effect)` | `tick`/`tap`/`long-press`/`confirm`/`reject` | `Ack` | `feedback.haptic` |
-| `clipboard.write(text)` | ?????? 8 KiB? | `Ack` | `clipboard.write` |
-| `share.text(text, subject?)` | ?????? | `Ack` | `system.share` |
-| `whenReady()` | ? | `Promise<SessionReady>` | ?? |
-| `hasPermission(id)` | ?? ID | `boolean` | ?? |
-| `isExtended(code)` | ??????? | `boolean` | ?? |
-| `on(type, cb)` / `off(type, cb?)` | ???????? | `W2IN` | ?? |
+| `clipboard.write(text)` | 文字列（最大 8 KiB） | `Ack` | `clipboard.write` |
+| `share.text(text, subject?)` | 文字列、件名 | `Ack` | `system.share` |
+| `whenReady()` | — | `Promise<SessionReady>` | 不要 |
+| `hasPermission(id)` | 権限 ID | `boolean` | 不要 |
+| `isExtended(code)` | スキャンコード | `boolean` | 不要 |
+| `on(type, cb)` / `off(type, cb?)` | イベント名、関数 | `W2IN` | 不要 |
 
 ## 次に読む
 

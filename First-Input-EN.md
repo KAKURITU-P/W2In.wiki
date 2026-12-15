@@ -2,8 +2,9 @@
 
 **English** | [日本語](First-Input)
 
-> **Scope**: Tutorial. Based on W2IN 0.1 Beta / protocol v1, commit `e985a50`.
+> **Scope**: Tutorial. Based on W2IN 1.0 (adopted 2026-12-15) / package 0.1 / protocol v1, commit `e1abd50`.
 > The code on this page was checked against the SDK (`sdk/w2in-sdk.js`) and the manifest schema. See [Build, sign and debug](Build-Sign-Debug-EN) for how it was checked.
+> This tutorial uses package `specVersion` 0.1 and `protocolVersion` 1. A W2IN 1.x runtime accepts 0.1 packages at the format/compatibility level. The reference implementation is W2IN Box v1.0.0.
 
 ## 0. What you will build
 

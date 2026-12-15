@@ -2,7 +2,7 @@
 
 [English](Input-Events-EN) | **日本語**
 
-> **位置付け**: 規格解説。規範原本は `docs/04-protocol.md` §4.4・§4.7・§4.8、`docs/17-input-developer-guide.md` §17.7。参照コミット `e985a50`。
+> **位置付け**: 規格解説。規範は `spec/02-protocol.md` §4.4・§4.7・§4.8。参考: `docs/17-input-developer-guide.md` §17.7。参照コミット `e1abd50`。
 > **凡例**: MUST / SHOULD / MAY は規格要件。「参照実装」は W2IN Box の挙動。
 
 ## 1. キーボード
@@ -103,7 +103,7 @@ W2IN.key.up(0x53, true);
 - 送信失敗時は台帳をロールバックし、`NOT_CONNECTED`。
 - トランスポートが切断済みなら台帳だけ破棄し、`input.released` に `sent:0` を記録する（再送しない）。
 
-`docs/04-protocol.md` §4.7 の解放順序:
+`spec/02-protocol.md` §4.7 の解放順序:
 
 1. キー: **後から押した順**に up（結果として修飾キーが最後）。
 2. ボタン: **後から押した順**に up。

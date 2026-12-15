@@ -2,7 +2,7 @@
 
 **English** | [日本語](What-is-W2IN)
 
-> **Scope**: Specification explanation. Reference version: W2IN 0.1 Beta / protocol v1, commit `e985a50` (2026-12-15).
+> **Scope**: Specification explanation. Reference version: W2IN 1.0 (adopted 2026-12-15) / package 0.1 / protocol v1, commit `e1abd50` (2026-12-15).
 > **Legend**: MUST / SHOULD / MAY are specification requirements. "Reference implementation" means W2IN Box behaviour. "Proposal" means an unapproved future design. "Unverified" means not confirmed.
 
 ## 1. In one sentence
@@ -50,7 +50,7 @@
 | What it is | A specification (package format, protocol, runtime requirements) | An **Android reference runtime implementation** |
 | Depends on | Nothing implementation-specific | Android / WebView |
 | Delivered as | Specification documents, JSON Schema, SDK, reference packages | An APK (`W2IN-Box.apk`) |
-| Version | `specVersion` 0.1, `protocolVersion` 1 | Application version (e.g. 0.1.0-beta.9) |
+| Version | W2IN spec 1.0 (adopted 2026-12-15), package `specVersion` 0.1, `protocolVersion` 1 | App version **v1.0.0** (versionCode 13) |
 | Relationship | The specification is normative | One implementation of it |
 
 W2IN Box's UI, management screens, Back-key behaviour and version manager are **product-specific** and not mandatory specification behaviour. Conversely, something Box does not support is not necessarily non-conformant unless the specification requires it.
@@ -61,7 +61,7 @@ There is no "certified client list" in W2IN. Within this repository and its publ
 
 | Role | Example | State |
 | --- | --- | --- |
-| **Runtime** (validates and runs packages) | W2IN Box | Reference implementation. Android. Beta |
+| **Runtime** (validates and runs packages) | W2IN Box | Reference implementation. Android. **v1.0.0** (not fully conformant) |
 | | Independent runtime | Allowed by the specification; no third-party runtime is confirmed in this Wiki |
 | **Input** (package) | `packages/sample`, `packages/minimal` | Reference / template |
 | | VN / FX | Official Inputs are developed and distributed by [W2In-Pads](https://github.com/KAKURITU-P/W2In-Pads). They get no W2IN privilege |
@@ -115,10 +115,13 @@ The specification's core principle is:
 
 ## 7. Constraints to know first
 
-- The specification is **Beta** and provisional. There is no compatibility guarantee during 0.1.
-- Final injection into a real RDP session is **unverified**. Reference evidence stops at the host input handler.
+- W2IN 1.0 was **adopted on 2026-12-15**. WOSP is a **Draft**.
+- Final input injection into a real RDP session was **confirmed by the representative on 2026-12-15** (details not recorded). Earlier Beta evidence stopped at the host input handler and remains as history.
 - The **trust anchor for signatures is undefined** by the specification. The reference implementation only pins key fingerprints with TOFU.
 - Legacy TCP has no authentication, acknowledgements or automatic release.
+- W2IN Box v1.0.0 is a product release, but **not fully conformant** (`spec/08`).
+- Conformance tests are minimal and there is no certification program.
+- A flick may conflict with the Android Back gesture (no fix date, `docs/32`).
 - No security audit has been performed.
 
 ## Read next

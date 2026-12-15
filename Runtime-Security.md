@@ -2,7 +2,7 @@
 
 [English](Runtime-Security-EN) | **日本語**
 
-> **位置付け**: セキュリティ解説。規範原本は `docs/07-threat-model.md`、`docs/14-security-review.md`、`docs/03-spec.md` §3.3。参照コミット `e985a50`。
+> **位置付け**: セキュリティ解説。規範は `spec/01-overview.md` §3.3 と `spec/07-web-environment.md`。参考: `docs/07-threat-model.md`、`docs/14-security-review.md`。参照コミット `e1abd50`。
 > **凡例**: MUST / SHOULD / MAY は規格要件。「参照実装」は W2IN Box の挙動。「未検証」は確認されていない事項。
 > **注意**: Beta の仕様・実装は監査を受けていません。このページは安全性の保証ではありません。
 
@@ -80,7 +80,7 @@ W2IN が**持たない**もの: 画面内容、RDP 資格情報、ファイル�
 - HTML 配信時にランタイム所有の shim を先頭へ注入し、`navigator.clipboard` / `geolocation` / `mediaDevices` / `getUserMedia` と copy/cut/paste の `execCommand` を無効化（多層防御）。
 - viewport 変化を `viewport.changed` で通知。
 
-> **資料間の相違**: `docs/08-architecture.md` §8.4 は origin を `sha256(packageId)` のみ、配信を `content/` のみと記します。しかし現行コード（`WebOriginPolicy.kt` / `WebRuntime.kt`）は trust identity（署名鍵指紋または未署名インストール ID）を origin の subject に含め、パッケージ内の任意の安全な相対パスを配信します。`docs/14-security-review.md` §14.2 は trust identity を含む記述になっています。
+> `docs/08-architecture.md` §8.4 も、現在は origin を storageSubject（Package ID + trust identity）から導出し、パッケージルートを配信する記述になっています。`spec/README.md` §3 は、具体的な origin のホスト名・ハッシュ式を**実装固有**（規格要件ではない）としています。
 
 > **重要**: shim による JS API の隠蔽は**多層防御であり、セキュリティ境界ではありません**。境界は WebView の設定、CSP、ナビゲーション遮断、権限付きブリッジです。悪意あるページはここに列挙されていない WebView 固有 API を見つけるかもしれません。
 
@@ -136,12 +136,16 @@ W2IN が**持たない**もの: 画面内容、RDP 資格情報、ファイル�
 - G8341: VN と FX の origin が異なり localStorage が越えない。
 - G8341: 署名者指紋・未署名インストール ID でネイティブ保存領域と origin が分かれる。
 
+代表により確認済み:
+
+- 実 RDP セッションへの最終入力注入（2026-12-15）。入力種別・端末・ホストの詳細は未記録（`docs/26` の追記、`docs/30` §30.5）。
+
 未検証:
 
 - セッション切替競合の実機再現。
 - SAF ピッカー表示中の `storage.document` 剥奪。
 - すべての WebView バージョン・ベンダービルド。
-- RDP への最終注入。
+- Web 実行環境プローブの実機実行。
 - アクセシビリティ監査、性能の定量評価。
 
 ## 次に読む

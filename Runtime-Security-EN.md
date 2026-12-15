@@ -2,7 +2,7 @@
 
 **English** | [日本語](Runtime-Security)
 
-> **Scope**: Security explanation. Normative sources: `docs/07-threat-model.md`, `docs/14-security-review.md`, `docs/03-spec.md` §3.3. Reference commit `e985a50`.
+> **Scope**: Security explanation. Normative: `spec/01-overview.md` §3.3 and `spec/07-web-environment.md`. Reference: `docs/07-threat-model.md`, `docs/14-security-review.md`. Reference commit `e1abd50`.
 > **Legend**: MUST / SHOULD / MAY are specification requirements. "Reference implementation" means W2IN Box behaviour. "Unverified" means not confirmed.
 > **Note**: The Beta specification and implementation have not been audited. This page is not a safety guarantee.
 
@@ -80,7 +80,7 @@ Summary of `docs/07-threat-model.md`.
 - A runtime-owned shim is injected at the top of served HTML to disable `navigator.clipboard` / `geolocation` / `mediaDevices` / `getUserMedia` and copy/cut/paste `execCommand` (defense in depth).
 - Viewport changes are reported as `viewport.changed`.
 
-> **Sources disagree**: `docs/08-architecture.md` §8.4 describes the origin as `sha256(packageId)` only and says only `content/` is served. The current code (`WebOriginPolicy.kt` / `WebRuntime.kt`) includes trust identity (signer fingerprint or unsigned install ID) in the origin subject and serves any safe package-relative path. `docs/14-security-review.md` §14.2 describes the trust identity being included.
+> `docs/08-architecture.md` §8.4 now also derives the origin from storageSubject (Package ID + trust identity) and serves the package root. `spec/README.md` §3 classifies the exact origin hostname and hash formula as **implementation-specific** (not a specification requirement).
 
 > **Important**: Hiding JS APIs with a shim is **defense in depth, not a security boundary**. The boundaries are WebView settings, CSP, navigation interception and the permissioned bridge. A malicious page may still find WebView-specific APIs not listed here.
 
@@ -136,12 +136,16 @@ Verified (per reference records):
 - G8341: VN and FX origins differ and localStorage does not cross.
 - G8341: native storage namespaces and origins differ by signer fingerprint and unsigned install ID.
 
+Confirmed by the representative:
+
+- Final input injection into a real RDP session (2026-12-15). Input types, device and host details were not recorded (update in `docs/26`, `docs/30` §30.5).
+
 Unverified:
 
 - Device reproduction of the session-switch race.
 - Revoking `storage.document` while the SAF picker is open.
 - Every WebView version and vendor build.
-- Final RDP injection.
+- The web-environment probe on a device.
 - Accessibility audit and quantitative performance.
 
 ## Read next

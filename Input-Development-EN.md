@@ -2,7 +2,7 @@
 
 **English** | [日本語](Input-Development)
 
-> **Scope**: Developer guide. W2IN 0.1 Beta / protocol v1. Normative sources: `docs/03-spec.md`, `docs/04-protocol.md`, `docs/17-input-developer-guide.md`. Reference commit `e985a50`.
+> **Scope**: Developer guide. W2IN 1.0 (adopted 2026-12-15) / package 0.1 / protocol v1. Normative: `spec/01-overview.md`, `spec/02-protocol.md`, `spec/07-web-environment.md`. Reference: `docs/17-input-developer-guide.md`. Reference commit `e1abd50`.
 > **Legend**: MUST / SHOULD / MAY are specification requirements. "Reference implementation" means W2IN Box behaviour.
 
 ## 1. What an Input is
@@ -185,7 +185,7 @@ An Input project does not need the W2IN Android source. You can use:
 - `schemas/manifest.schema.json` and `schemas/protocol.schema.json`
 - `tools` build / inspect (Gradle)
 - `packages/minimal/` as a template
-- `docs/03-spec.md` and `docs/04-protocol.md`
+- `spec/01-overview.md` and `spec/02-protocol.md`
 
 Official VN/FX development is maintained in [W2In-Pads](https://github.com/KAKURITU-P/W2In-Pads). Official Inputs get no runtime privilege and use the same public specification as third-party Inputs.
 
@@ -193,8 +193,9 @@ Official VN/FX development is maintained in [W2In-Pads](https://github.com/KAKUR
 
 Claim only what you implement:
 
-- "Implements W2IN 0.1 protocol version 1, keyboard and pointer"
+- "W2IN 1.0 package, protocol 1, keyboard and pointer"
 - "Supports W2IN packages but not `input.display-touch`"
+- If you use only 0.1 features, declaring `specVersion` 0.1 and protocol 1 aims for both 0.1 and 1.x runtimes (1.x accepts 0.1 packages at the format/compatibility level).
 
 For the normative rules, see [Specification overview](Specification-Overview-EN) and [Protocol](Protocol-EN).
 

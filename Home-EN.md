@@ -5,8 +5,9 @@
 **W2IN** (pronounced **W-Twin**) is an implementation-independent package format and restricted runtime specification for **input pads** used with remote desktops. A `.w2in` package contains HTML/CSS/JavaScript and a `manifest.json`; instead of raw RDP or native APIs, the runtime exposes a small, permissioned input API.
 
 > **What this Wiki is**
-> This Wiki explains, introduces and guides implementation. The normative sources are the versioned `docs/` and `schemas/` in the [W2In repository](https://github.com/KAKURITU-P/W2In). This Wiki does not define its own specification.
-> Reference specification: **W2IN 0.1 Beta / session protocol v1**. Reference commit: **`e985a50`** (2026-12-15, `main`). [Pinned snapshot](https://github.com/KAKURITU-P/W2In/tree/e985a50). Latest public release: **v0.1.0-beta.9** (tag `2b0fed6`).
+> This Wiki explains, introduces and guides implementation. The normative sources are the versioned `spec/`, `schemas/` and `conformance/` material plus the SDK type definitions in the [W2In repository](https://github.com/KAKURITU-P/W2In). This Wiki does not define its own specification. The normative index is `spec/README.md`.
+> Reference specification: **W2IN 1.0 (adopted 2026-12-15) / package specVersion 0.1 / protocol v1**. Reference commit: **`e1abd50`** (2026-12-15, `spec-v1.0`). [Pinned snapshot](https://github.com/KAKURITU-P/W2In/tree/e1abd50).
+> The latest W2IN Box product Release is **v1.0.0** (2026-12-15, versionCode 13). WOSP remains a **Draft**. The normative documents are currently Japanese for `spec/01`–`04` and English for `spec/05`–`09` (`spec/09` is the adoption record); this English Wiki is an explanatory translation, not normative. The adoption record is `spec/09-adoption.md`.
 
 ## Start here
 
@@ -35,14 +36,29 @@
 
 | Item | State |
 | --- | --- |
-| Specification | **Beta (provisional)**; 0.1 is expected to be revised from implementation findings |
-| Package format and manifest | Implemented; integrity optional, Ed25519 signature optional |
-| Session protocol v1 | Implemented (reference implementation) |
-| Reference runtime | W2IN Box (Android reference implementation) |
+| Specification | **W2IN 1.0 (adopted 2026-12-15)** |
+| Package format and manifest | package `specVersion` 0.1; integrity optional, Ed25519 signature optional |
+| Session protocol | `protocolVersion` 1 (semantics frozen at 1.0) |
+| Reference runtime | W2IN Box **v1.0.0** (Android reference implementation); **not fully conformant** |
 | Reference transport | legacy TCP adapter (not the W2IN standard transport) |
-| Final injection into a real RDP session | **Unverified** |
-| Trust anchor for signatures | **Undefined by the specification**; the reference implementation uses TOFU key-fingerprint pinning only |
-| Conformance test suite | Not established (proposal stage) |
+| Final input injection into a real RDP session | **Representative confirmed it on 2026-12-15** (input types, device and host not recorded) |
+| Trust anchor for signatures | No central CA assumed; the reference implementation uses TOFU key-fingerprint pinning only |
+| Conformance test suite | Minimal suite exists (`conformance/`); not exhaustive |
+| WOSP | **Draft** (not adopted) |
+| Known issues | e.g. Godan flick vs Android Back gesture; no fix date |
+
+### Version axes
+
+| Axis | Current value | Meaning |
+| --- | --- | --- |
+| W2IN specification | **1.0 (adopted 2026-12-15)** | Revision of the normative documents |
+| Package `specVersion` | **0.1** | `.w2in` manifest / format |
+| Session `protocolVersion` | **1** | Wire compatibility |
+| SDK | 0.1 | Optional official SDK |
+| W2IN Box | 1.0.0 | Product release of the Android reference implementation |
+| WOSP | Draft | Operating policy for the specification |
+
+W2IN Box v1.0.0 is a product release; it is not the adoption of W2IN 1.0. Nor does adopting W2IN 1.0 mean W2IN Box is fully conformant.
 
 ## Keep these distinctions exact
 

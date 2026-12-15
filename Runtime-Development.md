@@ -2,7 +2,7 @@
 
 [English](Runtime-Development-EN) | **日本語**
 
-> **位置付け**: 実装ガイド。規範原本は `docs/03-spec.md` §3.10、`docs/08-architecture.md`、`docs/06-auth-permissions.md` §6.7。参照コミット `e985a50`。
+> **位置付け**: 実装ガイド。規範は `spec/01-overview.md` §3.10、`spec/04-identity-permissions.md` §6.7、`spec/07-web-environment.md`。参考: `docs/08-architecture.md`。参照コミット `e1abd50`。
 > **凡例**: MUST / SHOULD / MAY は規格要件。「参照実装」は W2IN Box の挙動。
 
 ## 1. Runtime の責務
@@ -24,10 +24,10 @@ Runtime は **RDP クライアントではありません**。画面内容や RD
 
 ## 2. Host と Input の境界
 
-![???](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/runtime-development-ja-1.svg)
+![構成図](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/runtime-development-ja-1.svg)
 
 <details>
-<summary>Mermaid ???</summary>
+<summary>Mermaid ソース</summary>
 
 ```text
 flowchart LR
@@ -151,6 +151,9 @@ interface InputTransport {
 - 権限剥奪・管理 UI 表示・blur・WebView 破棄・アプリ停止・切断で保持入力を解放する。
 - セッション終了時は解放 → flush → stop の順。
 - 再接続後に保持入力を再生しない。
+- 各メッセージに同期 ack を 1 つ返す（MUST）。ack は受理/拒否だけを意味し、ホスト到達や非同期処理の完了を意味しない。
+- ack と非同期イベントの順序は保証しない。パッケージは `requestId` で対応付ける（`spec/02` §4.13）。
+- 非同期イベントの配送時にセッション世代とページの active 状態を確認する（MUST）。旧世代のイベントを新しいページへ送らない（MUST NOT）。
 
 ### 世代バインディング（参照実装）
 
@@ -174,6 +177,8 @@ interface InputTransport {
 - ネイティブの JS ダイアログを信頼 UI に使わせない。HTML `<dialog>` はサポートする（MUST）。
 - ランタイム所有の UI をパッケージが覆ったり干渉したりできない（MUST NOT）。
 - viewport の変化を通知する。
+- `spec/07-web-environment.md` の最小契約: HTML/DOM、CSS（Flexbox/Grid）、ECMAScript 2017、タイマー、Pointer Events とキーボード、focus / IME / `<dialog>`、UTF-8、パッケージ origin からの相対リソース、W2IN メッセージチャネル。
+- 外部ネットワーク、パッケージ間保存、ネイティブ API、任意ファイルアクセス、クリップボード読取、カメラ・マイク・位置情報、RDP 資格情報を公開しない（MUST NOT）。
 
 参照実装（WebView）の詳細は[Runtime セキュリティ](Runtime-Security)と[W2IN Box](W2IN-Box)。
 
@@ -208,10 +213,12 @@ OS 固有の UI や文書選択を抽象化します。
 - [ ] 前面・アクティブのゲート
 - [ ] 押下台帳と解放保証
 - [ ] 範囲・引数の検証
-- [ ] レート制限・サイズ制限
+- [ ] レート制限・サイズ制限（16 KiB メッセージ、各ペイロード上限と最小値）
+- [ ] 同期 ack / 非同期イベントの契約
 - [ ] 構造化 ack / error
 - [ ] パッケージごとの実行分離
-- [ ] 保存領域の名前空間分離
+- [ ] Storage principal（Package ID + Trust identity）による保存分離
+- [ ] 最小 Web 実行環境の契約
 - [ ] 未知メッセージ・未知権限の拒否
 
 実装しない機能は「実装済み」と主張せず、`NOT_SUPPORTED` を返します。

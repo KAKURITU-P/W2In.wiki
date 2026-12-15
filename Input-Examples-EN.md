@@ -2,7 +2,7 @@
 
 **English** | [日本語](Input-Examples)
 
-> **Scope**: Developer examples. W2IN 0.1 / protocol v1, using only official SDK 0.1 APIs. Reference commit `e985a50`.
+> **Scope**: Developer examples. package 0.1 / protocol v1, using only official SDK 0.1 APIs. Reference commit `e1abd50`.
 > **Note**: The snippets are excerpts for readability. Check error handling, permission availability and host connection in a real Input.
 
 ## 1. Keyboard pad (modifier-aware)
@@ -248,6 +248,7 @@ async function importPreset() {
 
 - Requires `storage.document` and a user action.
 - Only one request may be pending.
+- The current SDK rejects with an `Error` on cancellation, so the `catch` path runs. The code also checks `cancelled` in case a future SDK resolves with a result.
 - UTF-8 text up to 256 KiB.
 
 ## 8. Common mistakes

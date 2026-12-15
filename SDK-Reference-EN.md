@@ -2,7 +2,7 @@
 
 **English** | [日本語](SDK-Reference)
 
-> **Scope**: API reference for the official SDK (`sdk/w2in-sdk.js` 0.1). The SDK is **optional**; the specification is the [protocol](Protocol-EN). Reference commit `e985a50`.
+> **Scope**: API reference for the official SDK (`sdk/w2in-sdk.js` 0.1). The SDK is **optional**; the specification is the [protocol](Protocol-EN). Reference commit `e1abd50`.
 > **Note**: The SDK does not enforce permissions. The runtime enforces every limit.
 
 ## 1. Loading
@@ -12,7 +12,7 @@
 ```
 
 - `/__w2in/sdk.js` is a reserved path served by the runtime. Do not bundle the SDK in your package.
-- Some SDK source comments and `.d.ts` text say the SDK is served at `https://w2in.local/__w2in/sdk.js`, but the actual package origin is `https://p-<hash>.w2in.local`, and the developer guide uses the relative `/__w2in/sdk.js`. **Use the relative path.**
+- The SDK is served at the relative path `/__w2in/sdk.js` on the execution environment's origin. Do not assume an absolute URL.
 - It exposes `window.W2IN`.
 - Type definitions are in `sdk/w2in-sdk.d.ts`.
 - The SDK version is `W2IN.version` (`"0.1"`), separate from `specVersion`.
@@ -31,7 +31,7 @@
 | `W2IN.viewport` | `Viewport \| null` | Current viewport |
 | `W2IN.permissions` | `string[]` | Copy of effective permissions |
 | `W2IN.capabilities` | `string[]` | Copy of runtime capabilities |
-| `W2IN.heldModifiers` | `number[]` | Modifier keys the SDK is tracking as held |
+| `W2IN.heldModifiers` | `number[]` | Keys the SDK is tracking as held. Despite the name, the current SDK tracks every held key, not only modifiers |
 
 Properties are read-only getters (arrays are copies).
 
@@ -60,7 +60,9 @@ W2IN.off(type, callback?);  // returns W2IN
 | `pong` | `PongEvent` | `ping` response |
 | `*` | `(type, payload)` | Every event |
 
-> **Note**: `capabilities` is an event the SDK derives from `session.ready.capabilities`; it is declared as `capabilities: string[]` in `W2inEvents` (`sdk/w2in-sdk.d.ts`). There is no independent `capabilities` wire message type in the protocol.
+> **Note**: Event names are **SDK-level names**, not wire message types. The mapping is `ready`/`session` ← `session.ready`, `config` ← `display.config`, `transport` ← `transport.state`, `viewport` ← `viewport.changed`, `permissions` ← `permissions.changed`, `released` ← `input.released`, `storage` ← `storage.value`/`storage.ack`, `document` ← `document.result`, `error` ← `error`, `pong` ← `pong`, `capabilities` ← `session.ready.capabilities`.
+>
+> `capabilities` is declared in `W2inEvents` as `capabilities: string[]` (`sdk/w2in-sdk.d.ts:193`). There is no independent wire message. Replaying `permissions` to a late subscriber carries `revoked: []`; the current SDK does not retain the revoked set for replay.
 
 ### Event flow
 
@@ -135,7 +137,7 @@ await W2IN.document.save(text, {
 - Default timeout: 120 seconds.
 - Permission: `storage.document`. Requires a user action.
 - The result is a `DocumentResultEvent` (`action`, `ok`, `cancelled`, `name?`, `mimeType?`, `text?`, `size?`, `error?`).
-- Cancellation and errors reject. Check `cancelled`.
+- The current SDK rejects with an `Error` on cancellation or failure (it does not return a `DocumentResultEvent`). A future SDK may resolve with the result. Subscribe to the `document` event as well.
 
 ## 9. Haptic, clipboard, share
 
@@ -183,9 +185,9 @@ if (!ack.ok) {
 
 ## 12. Limits (enforced by the runtime)
 
-| Item | Value |
+| Item | Limit |
 | --- | --- |
-| One message | 16 KiB |
+| Whole control message | 16 KiB (both directions; excluding events with bulk payloads) |
 | Rate | 400 msg/s, burst 200 |
 | Held keys | 16 |
 | Held buttons | 2 |
@@ -194,8 +196,13 @@ if (!ack.ok) {
 | Wheel | ±1200 |
 | Storage value | 64 KiB each, 256 KiB total |
 | Document | 256 KiB |
+| Clipboard | 8 KiB |
+| Share | 16 KiB |
 
-`session.ready.limits` carries runtime values (implementations may add fields).
+- **A payload maximum does not replace the message limit.** The effective limit is the smaller of the two (`spec/02-protocol.md` §4.9).
+- `session.ready.limits` values are maxima, not a promise that one message can carry all of them. Read them together with `maxMessageBytes`.
+- An over-limit message does not end the session, input or RDP. It returns `message_too_large` or `INVALID_ARGUMENT` + `detail`.
+- The reference outbound control-message check is in the 1.0 source (`docs/30` §30.2 WP-C). It is not in the published beta.9 APK, and device verification on v1.0.0 is not recorded.
 
 ## 13. Example
 
@@ -225,13 +232,13 @@ Every input API additionally requires a foreground, handshaken, non-stopped sess
 | `key.tap(code, extended?)` | Same | `Ack` | `input.keyboard` |
 | `key.chord(modifiers, code)` | Modifier array, key | `Ack` | `input.keyboard` |
 | `text(value)` | String (max 64 code points) | `Ack` | `input.text` |
-| `pointer.move(dx, dy)` | Integers (?2048) | `Ack` | `input.pointer` |
+| `pointer.move(dx, dy)` | Integers (±2048) | `Ack` | `input.pointer` |
 | `pointer.button(button, down)` | `"left"`/`"right"`, boolean | `Ack` | `input.pointer` |
 | `pointer.click(button)` | `"left"`/`"right"` | `Ack` | `input.pointer` |
-| `pointer.scroll(dx, dy)` / `pointer.wheel` | Integers (?1200) | `Ack` | `input.scroll` |
+| `pointer.scroll(dx, dy)` / `pointer.wheel` | Integers (±1200) | `Ack` | `input.scroll` |
 | `displayTouch(enabled)` | Boolean | `Ack` | `input.display-touch` |
-| `releaseAll()` | ? | `Ack` | None |
-| `disconnect()` | ? | `Ack` | `session.disconnect` |
+| `releaseAll()` | — | `Ack` | None |
+| `disconnect()` | — | `Ack` | `session.disconnect` |
 | `storage.get(key)` | `^[A-Za-z0-9._-]{1,64}$` | `Promise<string \| null>` | `storage.private` |
 | `storage.set(key, value)` | Same, string | `Promise<true>` | `storage.private` |
 | `document.open(options?)` | `{mimeTypes?, timeoutMs?}` | `Promise<DocumentResultEvent>` | `storage.document` |
@@ -239,7 +246,7 @@ Every input API additionally requires a foreground, handshaken, non-stopped sess
 | `haptic.play(effect)` | `tick`/`tap`/`long-press`/`confirm`/`reject` | `Ack` | `feedback.haptic` |
 | `clipboard.write(text)` | String (max 8 KiB) | `Ack` | `clipboard.write` |
 | `share.text(text, subject?)` | String, subject | `Ack` | `system.share` |
-| `whenReady()` | ? | `Promise<SessionReady>` | None |
+| `whenReady()` | — | `Promise<SessionReady>` | None |
 | `hasPermission(id)` | Permission ID | `boolean` | None |
 | `isExtended(code)` | Scan code | `boolean` | None |
 | `on(type, cb)` / `off(type, cb?)` | Event name, function | `W2IN` | None |

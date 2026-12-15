@@ -2,7 +2,7 @@
 
 [English](W2IN-Box-EN) | **日本語**
 
-> **位置付け**: 参照実装の利用ガイド。W2IN Box は**規格そのものではありません**。規格原本は `docs/` と `schemas/`。参照コミット `e985a50`、最新公開 Release **v0.1.0-beta.9**（タグ `2b0fed6`）。
+> **位置付け**: 参照実装の利用ガイド。W2IN Box は**規格そのものではありません**。規範原本は `spec/`・`schemas/`・`conformance/`。参照コミット `e1abd50`（W2IN 1.0、2026-12-15 制定）。W2IN Box の最新製品 Release は **v1.0.0**（タグ `c9da40b`、2026-12-15）。
 > **凡例**: 「参照実装」は W2IN Box の挙動。「未検証」は実機で確認されていない事項。
 
 ## 1. 概要
@@ -13,16 +13,29 @@
 | --- | --- |
 | Application ID | `dev.w2in.reference` |
 | 表示名 | W2IN Box |
-| バージョン | `0.1.0-beta.9`（versionCode 11） |
+| バージョン | **`1.0.0`（versionCode 13）** |
 | minSdk / targetSdk / compileSdk | 28 / 34 / 34 |
-| リリース資産 | `W2IN-Box.apk`, `SHA256SUMS.txt` |
-| 配布 | [GitHub Releases](https://github.com/KAKURITU-P/W2In/releases) |
+| リリース資産 | `W2IN-Box.apk`, `SHA256SUMS.txt`, `device-check.w2in` |
+| APK SHA-256 | `97dd661a15ee75102ffdaf15dc2cd32fa8422c2910bf93e82c39a2ee7b81154c` |
+| 配布 | [GitHub Releases](https://github.com/KAKURITU-P/W2In/releases)（[v1.0.0](https://github.com/KAKURITU-P/W2In/releases/tag/v1.0.0)） |
 
 W2IN Box は、パッケージの取込・承認・実行・権限管理・保存・更新を行う Android アプリです。Android の WebView を実行環境に使いますが、それは W2IN 規格の要件ではありません。
 
+> **適合性**: W2IN Box v1.0.0 は製品版ですが、**完全適合ではありません**。`spec/08-reference-implementation-status.md` は PARTIAL / UNVERIFIED の項目（更新の実機フロー、WebView 保存削除、Web 環境プローブ、アクセシビリティ、性能など）を記録しています。製品版であることは規格適合の証明ではありません。
+
+### リリース履歴
+
+| Release | 日付 | versionCode | 位置付け |
+| --- | --- | --- | --- |
+| v0.1.0-beta.9 | 2026-12-14（APK 改訂 12-15） | 11 | Beta。この Wiki の旧版の参照 |
+| v1.0.0-rc.1 | 2026-12-15 | 12 | 製品 RC |
+| **v1.0.0** | 2026-12-15 | 13 | **現行の製品版** |
+
+詳細は `docs/25-release-traceability.md`。
+
 ## 2. 導入
 
-1. [Releases](https://github.com/KAKURITU-P/W2In/releases) から最新の `W2IN-Box.apk` と `SHA256SUMS.txt` を取得する。
+1. [Releases](https://github.com/KAKURITU-P/W2In/releases) から最新の `W2IN-Box.apk`、`SHA256SUMS.txt`、必要なら `device-check.w2in` を取得する（現行は [v1.0.0](https://github.com/KAKURITU-P/W2In/releases/tag/v1.0.0)）。
 2. `SHA256SUMS.txt` で APK のハッシュを確認する。
 
    ```powershell
@@ -49,7 +62,7 @@ W2IN Box は、パッケージの取込・承認・実行・権限管理・保�
    - リスク警告
 6. **Allow** で承認する。Cancel は何も許可せず実行もしない。
 
-v0.1.0-beta.9 では、アイコンを含むパッケージの表示に対応しています（beta.8 で追加）。
+v1.0.0 では、アイコンを含むパッケージの表示に対応しています（beta.8 で追加）。
 
 ## 4. 権限の承認と変更
 
@@ -87,14 +100,14 @@ W2IN Box は次を実装しています（詳細は[更新とバージョン](Up
 
 これは W2IN の標準トランスポートではなく、既存 WingRDP との互換層です。W2IN はこの経路の認証を強化できません。認証付きトランスポートは将来の設計です。
 
-> **RDP への最終注入は未検証**です。証跡は WingRDP Display の入力ハンドラがイベントを受け取ったところまでです。
+> **RDP への最終入力注入**: 代表が **2026-12-15 に動作確認**しました（`docs/26-phase3-verification.md` の追記、`docs/30` §30.5）。入力種別・端末・ホストの詳細は記録されていません。以前の Beta 証跡は WingRDP Display の入力ハンドラによる受信までで、その記録は履歴として残っています。
 
 ## 7. 既知の制約
 
 `docs/10-limitations.md` と `docs/11-verification.md` より。
 
 - 同時に 1 パッケージのみ。複数パッケージの同時実行は未対応。
-- 実 RDP セッションへの最終注入は未検証。
+- 実 RDP セッションへの最終入力注入は代表が 2026-12-15 に確認（詳細は未記録）。検証記録のない経路は未検証のまま。
 - 権限剥奪 → 入力拒否の実機証跡は限定的（JVM テストはあり）。
 - WebView のベンダー差を吸収しきれていない。
 - 画面回転・スワイプ時の viewport 更新は実装済みだが全ベンダー未検証。
@@ -111,7 +124,7 @@ W2IN Box は次を実装しています（詳細は[更新とバージョン](Up
 - `display.config` は接続直後に 1 回だけ届く。WebView 初期化が遅いと `session.ready` に `display` が含まれないことがある。SDK は `config` イベントを待つ必要がある。
 - Display は切断時に押下を解放しない。W2IN 以外のクライアントでは stuck key が起こり得る。
 - Display のイベントログは RDP 未接続時のみ画面に出る。
-- フリック操作と Android のシステム戻るジェスチャーが競合し、意図せず管理メニューへ遷移する場合がある（報告。この環境では未再現・未検証）。
+- フリック操作と Android のシステム戻るジェスチャーが競合し、意図せず管理メニューへ遷移する場合がある（報告。この環境では未再現・未検証）。研究バックログ: `docs/32-back-navigation-research-backlog.md`。
 - Runtime 側のナビゲーション制御について改善を検討している。
 - 上記の修正時期は未定。
 
@@ -150,11 +163,20 @@ app/build/outputs/apk/release/app-release.apk
 
 未検証:
 
-- RDP セッションへの最終注入。
 - VN/FX 本家との操作感の並置比較（完全には未実施）。
 - すべての WebView ベンダー。
 - アクセシビリティ、性能。
-- 更新・ロールバックの実機フロー。
+- 更新・ロールバックの実機フロー（`docs/31` のチェックリストは結果ではない）。
+- Web 実行環境プローブ（`conformance/web-environment/`）の実機実行。
+- WebView 保存データの完全削除。
+
+代表により確認済み:
+
+- 実 RDP セッションへの最終入力注入（2026-12-15）。詳細な入力種別・端末・ホストは未記録。
+
+第三者実行の報告:
+
+- 第三者 Input「Godan」の実機動作報告があるが、これは**実行インスタンス**であり、適合性の検証結果ではない（`docs/33-third-party-execution-reports.md`）。
 
 A142 は **LG WING ではありません**（model `A142`、device `Pacman`、Android 16）。G8341 は Sony Xperia XZ1 相当で LineageOS です。詳細は `docs/11-verification.md`。
 

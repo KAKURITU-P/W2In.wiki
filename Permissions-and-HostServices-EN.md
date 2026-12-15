@@ -2,7 +2,7 @@
 
 **English** | [日本語](Permissions-and-HostServices)
 
-> **Scope**: Specification explanation. Normative sources: `docs/03-spec.md` §3.5, `docs/06-auth-permissions.md`, `docs/04-protocol.md` §4.4.6. Reference commit `e985a50`.
+> **Scope**: Specification explanation. Normative sources: `spec/01-overview.md` §3.5, `spec/04-identity-permissions.md`, `spec/02-protocol.md` §4.4.6. Reference commit `e1abd50`.
 > **Legend**: MUST / SHOULD / MAY are specification requirements. "Reference implementation" means W2IN Box behaviour.
 
 ## 1. The permission model
@@ -18,6 +18,19 @@ Input delivery       = effective permission ∧ valid execution session (handsha
 - Approval does not help if the runtime does not implement it.
 - Sending input additionally requires a **foreground execution session**.
 - `capabilities` in `session.ready` are what the runtime implements, not permission grants.
+
+### Identity and storage requirements (W2IN 1.0 normative)
+
+From `spec/04-identity-permissions.md` §6.12:
+
+- A runtime MUST treat Package ID, Trust identity and Content identity as separate concepts.
+- A Package ID MUST NOT be used alone as an authentication or isolation boundary.
+- Different Trust identities MUST NOT share package-private storage or origin-scoped storage, even with the same Package ID.
+- A normal update of the same Trust identity MUST keep the storage principal.
+- Migration to another Trust identity MUST require explicit user approval, MUST copy only into an empty target, and MUST keep the source.
+- The concrete mechanism (Web Origin, storage partition, container, ...) is implementation-defined (MAY).
+
+See [Lifecycle and storage](Lifecycle-and-Storage-EN) and [Updates and versions](Updates-and-Versions-EN).
 
 ![Diagram](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/permissions-and-hostservices-en-1.svg)
 

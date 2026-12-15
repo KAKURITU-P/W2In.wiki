@@ -2,7 +2,7 @@
 
 [English](Integrity-and-Signing-EN) | **日本語**
 
-> **位置付け**: 規格解説。規範原本は `docs/05-package-format.md` §5.5–5.6、`docs/06-auth-permissions.md` §6.9、`docs/07-threat-model.md` T3/T4/T12。参照コミット `e985a50`。
+> **位置付け**: 規格解説。規範は `spec/03-package-format.md` §5.5–5.6 と `spec/04-identity-permissions.md` §6.9。参考: `docs/07-threat-model.md` T3/T4/T12。参照コミット `e1abd50`。
 > **凡例**: MUST / SHOULD / MAY は規格要件。「参照実装」は W2IN Box の挙動。「提案」は未承認の将来構想。
 
 ## 1. 2 つの別の仕組み
@@ -114,10 +114,10 @@ sha256sum hello-input.w2in
 
 ## 6. 検証フロー
 
-![???](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/integrity-and-signing-ja-1.svg)
+![構成図](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/integrity-and-signing-ja-1.svg)
 
 <details>
-<summary>Mermaid ???</summary>
+<summary>Mermaid ソース</summary>
 
 ```text
 flowchart TD
@@ -168,7 +168,9 @@ flowchart TD
 | TOFU ピン留め・再承認 | 参照実装で実装 |
 | 鍵ローテーション・失効 | 未実装（提案） |
 | trust provider / ストア署名 | 未定義（提案） |
-| 署名の必須化 | 0.1 では任意。1.0 で必須にするかは未決定 |
+| 署名の必須化 | 任意。1.0 でも必須ではない（WOSP §5: W2IN does not require packages to be signed） |
+| Storage principal | 規範: Package ID + trust identity（`spec/04` §6.12） |
+| 0.1 パッケージの受理 | 1.x は形式・互換性の水準で受理。署名・権限・承認の検証は省略しない（`spec/04` §6.14） |
 
 ## 次に読む
 

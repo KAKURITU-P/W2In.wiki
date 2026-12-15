@@ -2,7 +2,7 @@
 
 **English** | [日本語](Integrity-and-Signing)
 
-> **Scope**: Specification explanation. Normative sources: `docs/05-package-format.md` §5.5–5.6, `docs/06-auth-permissions.md` §6.9, `docs/07-threat-model.md` T3/T4/T12. Reference commit `e985a50`.
+> **Scope**: Specification explanation. Normative: `spec/03-package-format.md` §5.5–5.6 and `spec/04-identity-permissions.md` §6.9. Reference: `docs/07-threat-model.md` T3/T4/T12. Reference commit `e1abd50`.
 > **Legend**: MUST / SHOULD / MAY are specification requirements. "Reference implementation" means W2IN Box behaviour. "Proposal" means an unapproved future design.
 
 ## 1. Two different mechanisms
@@ -168,7 +168,9 @@ flowchart TD
 | TOFU pinning and re-approval | Implemented in the reference runtime |
 | Key rotation and revocation | Not implemented (proposal) |
 | Trust provider / store signature | Not defined (proposal) |
-| Mandatory signing | Optional in 0.1; whether 1.0 requires it is undecided |
+| Mandatory signing | Optional. Not mandatory at 1.0 either (WOSP §5: W2IN does not require packages to be signed) |
+| Storage principal | Normative: Package ID + trust identity (`spec/04` §6.12) |
+| 0.1 package acceptance | 1.x accepts at the format/compatibility level. Signature, permission and approval checks are not bypassed (`spec/04` §6.14) |
 
 ## Read next
 

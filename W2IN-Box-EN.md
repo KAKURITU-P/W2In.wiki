@@ -2,7 +2,7 @@
 
 **English** | [日本語](W2IN-Box)
 
-> **Scope**: Guide to the reference implementation. W2IN Box is **not the specification**. Normative sources are `docs/` and `schemas/`. Reference commit `e985a50`; latest public release **v0.1.0-beta.9** (tag `2b0fed6`).
+> **Scope**: Guide to the reference implementation. W2IN Box is **not the specification**. Normative sources are `spec/`, `schemas/` and `conformance/`. Reference commit `e1abd50` (W2IN 1.0, adopted 2026-12-15). The latest W2IN Box product Release is **v1.0.0** (tag `c9da40b`, 2026-12-15).
 > **Legend**: "Reference implementation" means W2IN Box behaviour. "Unverified" means not confirmed on a device.
 
 ## 1. Overview
@@ -13,16 +13,29 @@
 | --- | --- |
 | Application ID | `dev.w2in.reference` |
 | Display name | W2IN Box |
-| Version | `0.1.0-beta.9` (versionCode 11) |
+| Version | **`1.0.0` (versionCode 13)** |
 | minSdk / targetSdk / compileSdk | 28 / 34 / 34 |
-| Release assets | `W2IN-Box.apk`, `SHA256SUMS.txt` |
-| Distribution | [GitHub Releases](https://github.com/KAKURITU-P/W2In/releases) |
+| Release assets | `W2IN-Box.apk`, `SHA256SUMS.txt`, `device-check.w2in` |
+| APK SHA-256 | `97dd661a15ee75102ffdaf15dc2cd32fa8422c2910bf93e82c39a2ee7b81154c` |
+| Distribution | [GitHub Releases](https://github.com/KAKURITU-P/W2In/releases) ([v1.0.0](https://github.com/KAKURITU-P/W2In/releases/tag/v1.0.0)) |
 
 W2IN Box imports, approves, runs, manages permissions and storage, and updates packages. It uses Android WebView as the execution environment, but that is not a W2IN requirement.
 
+> **Conformance**: W2IN Box v1.0.0 is a product release but is **not fully conformant**. `spec/08-reference-implementation-status.md` records PARTIAL / UNVERIFIED areas (device update flows, WebView storage deletion, web-environment probe, accessibility, performance, ...). A product release is not proof of conformance.
+
+### Release history
+
+| Release | Date | versionCode | Role |
+| --- | --- | --- | --- |
+| v0.1.0-beta.9 | 2026-12-14 (APK revised 12-15) | 11 | Beta; referenced by the previous Wiki revision |
+| v1.0.0-rc.1 | 2026-12-15 | 12 | Product RC |
+| **v1.0.0** | 2026-12-15 | 13 | **Current product release** |
+
+Details in `docs/25-release-traceability.md`.
+
 ## 2. Installation
 
-1. Download the latest `W2IN-Box.apk` and `SHA256SUMS.txt` from [Releases](https://github.com/KAKURITU-P/W2In/releases).
+1. Download the latest `W2IN-Box.apk`, `SHA256SUMS.txt` and, if needed, `device-check.w2in` from [Releases](https://github.com/KAKURITU-P/W2In/releases) (currently [v1.0.0](https://github.com/KAKURITU-P/W2In/releases/tag/v1.0.0)).
 2. Check the APK hash against `SHA256SUMS.txt`.
 
    ```powershell
@@ -49,7 +62,7 @@ W2IN Box imports, approves, runs, manages permissions and storage, and updates p
    - risk warnings
 6. Approve with **Allow**. Cancel grants nothing and runs nothing.
 
-v0.1.0-beta.9 displays package icons (added in beta.8).
+v1.0.0 displays package icons (added in beta.8).
 
 ## 4. Approving and changing permissions
 
@@ -87,14 +100,14 @@ The reference transport is the **legacy TCP adapter**.
 
 This is a compatibility layer for existing WingRDP, not the W2IN standard transport. W2IN cannot strengthen authentication on this route. An authenticated transport is future design.
 
-> **Final RDP injection is unverified.** Evidence stops at WingRDP Display's input handler receiving events.
+> **Final RDP input injection**: the representative **confirmed it working on 2026-12-15** (update in `docs/26-phase3-verification.md`, `docs/30` §30.5). Input types, device and host were not recorded. The older Beta evidence (WingRDP Display's input handler receiving events) remains as history.
 
 ## 7. Known limitations
 
 From `docs/10-limitations.md` and `docs/11-verification.md`:
 
 - One package at a time; concurrent packages are unsupported.
-- Final injection into a real RDP session is unverified.
+- Final input injection into a real RDP session was confirmed by the representative on 2026-12-15 (details not recorded). Paths without a verification record remain unverified.
 - Device evidence for revocation → input refusal is limited (JVM tests exist).
 - WebView vendor differences are not fully absorbed.
 - Viewport updates on rotation/swipe are implemented but not verified on all vendors.
@@ -111,7 +124,7 @@ From `docs/10-limitations.md` and `docs/11-verification.md`:
 - `display.config` arrives once right after connection. If the WebView starts slowly, `session.ready` may not include `display`; the SDK must wait for the `config` event.
 - Display does not release held keys on disconnect. Other clients can leave stuck keys.
 - Display's event log is only visible when RDP is not connected.
-- A flick gesture may conflict with the Android system Back gesture and navigate to the management menu unintentionally (reported; not reproduced or verified here).
+- A flick gesture may conflict with the Android system Back gesture and navigate to the management menu unintentionally (reported; not reproduced or verified here). Research backlog: `docs/32-back-navigation-research-backlog.md`.
 - Runtime-side navigation control improvements are being considered.
 - Fix timing for the above is undecided.
 
@@ -150,11 +163,20 @@ Confirmed on devices (A142 / Android 16, G8341 / LineageOS 14):
 
 Unverified:
 
-- Final injection into an RDP session.
 - Full side-by-side interaction comparison with native VN/FX.
 - Every WebView vendor.
 - Accessibility and performance.
-- Update/rollback flows on a device.
+- Update/rollback flows on a device (`docs/31` is a checklist, not a result).
+- The web-environment probe (`conformance/web-environment/`) on a device.
+- Complete deletion of WebView storage.
+
+Confirmed by the representative:
+
+- Final input injection into a real RDP session (2026-12-15). Input types, device and host details were not recorded.
+
+Third-party execution report:
+
+- There is a device-operation report for the third-party Input "Godan". It is an **execution instance**, not a conformance result (`docs/33-third-party-execution-reports.md`).
 
 A142 is **not an LG WING** (model `A142`, device `Pacman`, Android 16). G8341 is a Sony Xperia XZ1 equivalent running LineageOS. See `docs/11-verification.md`.
 

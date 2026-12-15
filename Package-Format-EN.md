@@ -2,7 +2,7 @@
 
 **English** | [日本語](Package-Format)
 
-> **Scope**: Specification explanation. Normative sources: `docs/05-package-format.md` and `schemas/manifest.schema.json`. Reference commit `e985a50`.
+> **Scope**: Specification explanation. Normative sources: `spec/03-package-format.md` and `schemas/manifest.schema.json`. Reference commit `e1abd50`.
 > **Legend**: MUST / SHOULD / MAY are specification requirements. "Reference implementation" means W2IN Box behaviour.
 
 ## 1. What a .w2in is
@@ -73,7 +73,7 @@ This example validates against `schemas/manifest.schema.json` (`integrity` is op
 
 | Field | Required | Rule |
 | --- | --- | --- |
-| `specVersion` | Yes | `0.1` or `0.1.N` |
+| `specVersion` | Yes | `0.1` or `0.1.N`. **This is the package-format version, not the W2IN specification version** (it stays 0.1 at W2IN 1.0) |
 | `id` | Yes | `^[a-z][a-z0-9]*([._-][a-z0-9]+)*$`, 3..64 characters |
 | `name` | Yes | 1..64 characters, no control characters |
 | `version` | Yes | SemVer `X.Y.Z` (`-pre` / `+build` allowed). No leading zeros |
@@ -138,7 +138,7 @@ Summary (details in [Integrity and signing](Integrity-and-Signing-EN)):
 - When integrity is present, the icon must be listed.
 - An icon is an **identity hint, not trust evidence**.
 
-> **Status note**: Runtime Core validation is implemented. W2IN Box display is listed as implemented in the beta.8 CHANGELOG, while `docs/19-specification-maturation.md` §19.3 still calls Box display and device verification pending. The sources disagree; treat full device verification as limited.
+> **Status**: Runtime Core validation and W2IN Box display are implemented (beta.8). Full device verification is pending (`docs/19` §19.3).
 
 ## 7. Deterministic builds (reference tools)
 
@@ -152,6 +152,8 @@ The `tools` `build` command:
 6. Self-validates with `PackageReader` before writing.
 
 The same input and key produce the same `.w2in` bytes.
+
+> A source manifest may omit `integrity` (the build overwrites it). Leaving an empty `"integrity": {"algorithm":"sha256","files":{}}` in a ZIP fails validation.
 
 ```powershell
 .\gradlew.bat :tools:run --args="build packages/fx dist/fx.w2in --key tools/keys/dev.w2in.reference.private --key-id dev.w2in.reference"

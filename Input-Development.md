@@ -2,7 +2,7 @@
 
 [English](Input-Development-EN) | **日本語**
 
-> **位置付け**: 開発者ガイド。W2IN 0.1 Beta / protocol v1。規範原本は `docs/03-spec.md`、`docs/04-protocol.md`、`docs/17-input-developer-guide.md`。参照コミット `e985a50`。
+> **位置付け**: 開発者ガイド。W2IN 1.0（2026-12-15 制定）/ package 0.1 / protocol v1。規範は `spec/01-overview.md`、`spec/02-protocol.md`、`spec/07-web-environment.md`。参考: `docs/17-input-developer-guide.md`。参照コミット `e1abd50`。
 > **凡例**: MUST / SHOULD / MAY は規格要件。「参照実装」は W2IN Box の挙動。
 
 ## 1. Input とは
@@ -185,7 +185,7 @@ Input プロジェクトは W2IN の Android アプリのソースを必要と�
 - `schemas/manifest.schema.json` と `schemas/protocol.schema.json`
 - `tools` の build / inspect（Gradle）
 - `packages/minimal/` テンプレート
-- `docs/03-spec.md` と `docs/04-protocol.md`
+- `spec/01-overview.md` と `spec/02-protocol.md`
 
 公式 VN/FX の開発は [W2In-Pads](https://github.com/KAKURITU-P/W2In-Pads) が行います。公式 Input はランタイムの特権を持たず、第三者 Input と同じ公開仕様を使います。
 
@@ -193,8 +193,9 @@ Input プロジェクトは W2IN の Android アプリのソースを必要と�
 
 実際に実装した機能についてだけ表明してください。
 
-- 「W2IN 0.1、プロトコル v1、キーボードとポインタを実装」
+- 「W2IN 1.0 package、プロトコル v1、キーボードとポインタを実装」
 - 「W2IN パッケージをサポートするが `input.display-touch` は非対応」
+- 0.1 の機能だけを使う場合は `specVersion` 0.1・protocol 1 を宣言すると、0.1 と 1.x の両方のランタイムで動くことを狙えます（1.x は 0.1 パッケージを形式・互換性の水準で受理する）。
 
 規範は[仕様の概要](Specification-Overview)と[プロトコル](Protocol)を参照してください。
 

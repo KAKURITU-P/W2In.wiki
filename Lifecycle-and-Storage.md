@@ -2,15 +2,15 @@
 
 [English](Lifecycle-and-Storage-EN) | **日本語**
 
-> **位置付け**: 規格解説 + 参照実装の挙動。規範原本は `docs/04-protocol.md`、`docs/06-auth-permissions.md` §6.10、`docs/21-package-updates.md`、`docs/19-specification-maturation.md` §19.5・§19.13。参照コミット `e985a50`。
+> **位置付け**: 規格解説 + 参照実装の挙動。規範は `spec/02-protocol.md` と `spec/04-identity-permissions.md` §6.10・§6.12。参考: `docs/21-package-updates.md`、`docs/19-specification-maturation.md` §19.5・§19.13。参照コミット `e1abd50`。
 > **凡例**: MUST / SHOULD / MAY は規格要件。「参照実装」は W2IN Box の挙動。「提案」は未承認の将来構想。
 
 ## 1. セッションのライフサイクル
 
-![???](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/lifecycle-and-storage-ja-1.svg)
+![構成図](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/lifecycle-and-storage-ja-1.svg)
 
 <details>
-<summary>Mermaid ???</summary>
+<summary>Mermaid ソース</summary>
 
 ```text
 stateDiagram-v2
@@ -106,14 +106,21 @@ session.targetChanged runtime -> client (targetGeneration, display config)
 - 失敗時は `storage.ack`（`ok:false`）と `error` の両方が届き得る。
 - `storage.private` に RDP 資格情報・トークン・秘密を保存しないでください（そもそもパッケージに渡されません）。
 
-> **サイズの注意**: セッション・メッセージの上限は 16 KiB です。64 KiB の value を 1 メッセージで送ることはできません（[Protocol](Protocol#8-サイズ制限の既知の不整合)）。実効上限を前提にしてください。
+> **サイズの注意**: セッション・メッセージの上限は 16 KiB です。64 KiB の value を 1 メッセージで送ることはできません（`spec/02-protocol.md` §4.9）。実効上限はメッセージ上限とペイロード上限の最小値です。`requestId` の文字列は最大 256 文字です。パッケージは読み込んだデータを書き戻せない場合に備えなければなりません（MUST）。
 
 ## 4. 保存領域の名前空間
 
-参照実装では、保存領域と WebView origin は次の単位で分離されます。
+`spec/04-identity-permissions.md` §6.12 は W2IN 1.0 の規範要件です。参照実装では、保存領域と WebView origin は次の単位で分離されます。
 
 - **署名付きパッケージ**: パッケージ ID + **署名公開鍵の SHA-256 指紋**
 - **未署名パッケージ**: パッケージ ID + **永続インストール ID**
+
+規範:
+
+- 異なる trust identity は保存を共有してはならない（MUST NOT）。
+- 同一 trust identity の通常更新は storage principal を維持する（MUST）。
+- trust をまたぐ移行は明示承認・空の移行先・移行元の保持（MUST）。
+- 具体的な機構は実装定義（MAY）。
 
 これにより:
 

@@ -2,7 +2,7 @@
 
 **English** | [日本語](Lifecycle-and-Storage)
 
-> **Scope**: Specification explanation + reference implementation behaviour. Normative sources: `docs/04-protocol.md`, `docs/06-auth-permissions.md` §6.10, `docs/21-package-updates.md`, `docs/19-specification-maturation.md` §19.5 and §19.13. Reference commit `e985a50`.
+> **Scope**: Specification explanation + reference implementation behaviour. Normative: `spec/02-protocol.md` and `spec/04-identity-permissions.md` §6.10 and §6.12. Reference: `docs/21-package-updates.md`, `docs/19-specification-maturation.md` §19.5 and §19.13. Reference commit `e1abd50`.
 > **Legend**: MUST / SHOULD / MAY are specification requirements. "Reference implementation" means W2IN Box behaviour. "Proposal" means an unapproved future design.
 
 ## 1. Session lifecycle
@@ -106,14 +106,21 @@ Responses:
 - On failure both `storage.ack` (`ok:false`) and `error` may arrive.
 - Do not store RDP credentials, tokens or secrets in `storage.private` (they are not available to the package anyway).
 
-> **Size note**: The session message limit is 16 KiB, so a full 64 KiB value cannot be sent in one message ([Protocol](Protocol-EN#8-known-message-size-inconsistency)). Design for the effective limit.
+> **Size note**: The session message limit is 16 KiB, so a full 64 KiB value cannot be sent in one message (`spec/02-protocol.md` §4.9). The effective limit is the smaller of the message and payload limits. String `requestId` values are at most 256 characters. A package MUST handle data it can read but cannot write back.
 
 ## 4. Storage namespaces
 
-In the reference implementation, storage and WebView origins are separated by:
+`spec/04-identity-permissions.md` §6.12 is a normative requirement in W2IN 1.0. In the reference implementation, storage and WebView origins are separated by:
 
 - **Signed package**: package ID + **SHA-256 of the signer public key**
 - **Unsigned package**: package ID + **persistent install ID**
+
+Normative:
+
+- Different trust identities MUST NOT share storage.
+- A normal update of the same trust identity MUST keep the storage principal.
+- Cross-trust migration requires explicit approval, an empty target and keeping the source (MUST).
+- The concrete mechanism is implementation-defined (MAY).
 
 Consequences:
 

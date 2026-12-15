@@ -2,7 +2,7 @@
 
 [English](Troubleshooting-EN) | **日本語**
 
-> **位置付け**: 症状別の確認手順。W2IN 0.1 Beta / protocol v1、参照コミット `e985a50`。規格原本は `docs/` と `schemas/`。
+> **位置付け**: 症状別の確認手順。W2IN 1.0（2026-12-15 制定）/ package 0.1 / protocol v1、参照コミット `e1abd50`。規範原本は `spec/`・`schemas/`・`conformance/`。
 > ここに無い問題は、リポジトリの issue や `docs/` を確認してください。推測で仕様を補わないでください。
 
 ## 1. パッケージが取り込めない
@@ -14,7 +14,7 @@
 | パスが拒否される | `..`、絶対パス、`\`、`:`、NUL、重複エントリ | ZIP のエントリ一覧を確認 |
 | サイズで拒否される | 8 MiB / 32 MiB / 8 MiB / 512 エントリ超 | 圧縮前後のサイズとエントリ数 |
 | integrity 不一致 | manifest のハッシュが古い、ファイルを編集した | ツールで再ビルドする |
-| integrity が空で拒否される | テンプレートの `"files": {}` のまま | ツールでビルドするか、`integrity` を省略する |
+| integrity が空で拒否される | テンプレートの `"files": {}` のまま | ツールでビルドするか、`integrity` を省略する（現在のテンプレートには含まれないが、古い雛形では起こり得る） |
 | 署名が拒否される | manifest を署名後に編集した、鍵が違う | `inspect` で確認し、再ビルド |
 | 未知の権限で拒否 | manifest に 0.1 で未定義の権限 | [権限一覧](Permissions-and-HostServices#2-コア権限) |
 | バージョンで拒否 | SemVer でない、先頭ゼロ | `0.1.0` の形式 |
@@ -58,7 +58,7 @@ ack の `code` で区別します。
 6. RDP セッション自体が接続されているか。Display のログは RDP 未接続時のみ画面に出る。
 7. legacy TCP の場合は 1 クライアント制限に当たっていないか。
 
-> 最終的な RDP 注入は未検証です。Display がイベントを受理したことと、RDP へ注入されたことは別です。
+> RDP への最終入力注入は代表が 2026-12-15 に確認済みです（詳細は未記録）。ただし Display がイベントを受理したことと、特定の RDP セッションへ届いたことは別であり、ack もありません。届かない場合は上記 1〜7 を確認してください。
 
 ## 5. キー・ボタンが残る
 
@@ -87,7 +87,7 @@ Input 側は `pointerup` / `pointercancel` / `blur` / `visibilitychange` で必�
 | --- | --- |
 | `document.open` が失敗 | `storage.document` 権限、ユーザー操作（実際のタップ）があるか |
 | `document_request_pending` | 同時に 1 件だけ。前の要求が終わるのを待つ |
-| キャンセルで reject | `cancelled` を確認し、例外で UI を止めない |
+| キャンセルで reject | 現行 SDK は `Error` で reject する。`document` イベントも確認し、例外で UI を止めない |
 | サイズで失敗 | 256 KiB の UTF-8 テキストか |
 | 権限剥奪 | ピッカー表示中は未検証。結果前後で再認可される |
 
@@ -131,7 +131,7 @@ Input 側は `pointerup` / `pointercancel` / `blur` / `visibilitychange` で必�
 
 報告に含めるもの:
 
-- W2IN Box のバージョン（例: 0.1.0-beta.9）、参照コミット
+- W2IN Box のバージョン（例: 1.0.0）、参照コミット
 - 端末・OS / API
 - Input の manifest（秘密を除く）
 - エラーコードと `detail`
@@ -148,7 +148,7 @@ RDP 資格情報、秘密鍵、トークンを含めないでください。
 **状態**:
 
 - この環境では再現・確認していません（未検証）。
-- Runtime 側のナビゲーション制御について改善を検討しています。
+- Runtime 側のナビゲーション制御について改善を検討しています。研究バックログは `docs/32-back-navigation-research-backlog.md` にあります（BN-1〜BN-5）。
 - 修正時期は未定です。
 
 **当面の確認**:

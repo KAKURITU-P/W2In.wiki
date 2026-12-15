@@ -5,8 +5,9 @@
 **W2IN**（読み方: **W-Twin**）は、リモートデスクトップ向けの **Input パッド**のための、実装非依存のパッケージ形式と制限付き実行環境の規格です。`.w2in` パッケージは HTML/CSS/JavaScript と `manifest.json` を含み、ランタイムは生の RDP API やネイティブ API の代わりに、権限で制御された小さな入力 API を公開します。
 
 > **この Wiki の位置付け**
-> この Wiki は規格の解説・導入・実装ガイドです。規格の原本は [W2In リポジトリ](https://github.com/KAKURITU-P/W2In)の版管理された `docs/` と `schemas/` であり、この Wiki は独自の仕様を制定しません。
-> 参照した規格版: **W2IN 0.1 Beta / セッション・プロトコル v1**。参照コミット: **`e985a50`**（2026-12-15、`main`）。[参照スナップショット](https://github.com/KAKURITU-P/W2In/tree/e985a50)。最新公開 Release は **v0.1.0-beta.9**（タグ `2b0fed6`）です。
+> この Wiki は規格の解説・導入・実装ガイドです。規格の原本は [W2In リポジトリ](https://github.com/KAKURITU-P/W2In)の版管理された `spec/`・`schemas/`・`conformance/` と SDK 型定義であり、この Wiki は独自の仕様を制定しません。規範文書の索引は `spec/README.md` です。
+> 参照した規格版: **W2IN 1.0（2026-12-15 制定）/ package specVersion 0.1 / protocol v1**。参照コミット: **`e1abd50`**（2026-12-15、`spec-v1.0`）。[参照スナップショット](https://github.com/KAKURITU-P/W2In/tree/e1abd50)。
+> W2IN Box の最新製品 Release は **v1.0.0**（2026-12-15、versionCode 13）。WOSP は **Draft** のままです。規範文書は現在、`spec/01`–`04` が日本語、`spec/05`–`09` が英語です（`spec/09` は制定記録）。英語版 Wiki は説明の翻訳であり、規範ではありません。制定記録は `spec/09-adoption.md` です。
 
 ## まず読む
 
@@ -35,14 +36,29 @@
 
 | 項目 | 状態 |
 | --- | --- |
-| 規格 | **Beta（暫定）**。0.1 は実装から得た知見で改訂される前提 |
-| パッケージ形式・manifest | 実装済み。整合性は任意、Ed25519 署名は任意 |
-| セッション・プロトコル v1 | 実装済み（参照実装） |
-| 参照ランタイム | W2IN Box（Android 参照実装） |
+| 規格 | **W2IN 1.0（2026-12-15 制定）**。正式制定は未了 |
+| パッケージ形式・manifest | package `specVersion` 0.1。整合性は任意、Ed25519 署名は任意 |
+| セッション・プロトコル | `protocolVersion` 1（1.0 で意味を凍結） |
+| 参照ランタイム | W2IN Box **v1.0.0**（Android 参照実装）。**完全適合ではない** |
 | 参照トランスポート | legacy TCP アダプタ（W2IN の標準トランスポートではない） |
-| 実 RDP セッションへの最終注入 | **未検証** |
-| 署名の trust anchor | **仕様上未定義**。参照実装は鍵指紋の TOFU のみ |
-| 適合性テストスイート | 未整備（提案段階） |
+| 実 RDP セッションへの最終入力注入 | **代表が 2026-12-15 に動作確認**（入力種別・端末・ホストの詳細は未記録） |
+| 署名の trust anchor | 中央 CA を前提にしない。参照実装は鍵指紋の TOFU のみ |
+| 適合性テストスイート | 最小スイートあり（`conformance/`）。網羅的ではない |
+| WOSP | **Draft**（採用前） |
+| 既知の問題 | Godan のフリックと Android 戻るジェスチャーの競合など。修正時期未定 |
+
+### バージョンの軸
+
+| 軸 | 現在の値 | 意味 |
+| --- | --- | --- |
+| W2IN 規格 | **1.0（2026-12-15 制定）** | 規範文書の改訂 |
+| package `specVersion` | **0.1** | `.w2in` の manifest / 形式 |
+| session `protocolVersion` | **1** | ワイヤ互換 |
+| SDK | 0.1 | 任意の公式 SDK |
+| W2IN Box | 1.0.0 | Android 参照実装の製品版 |
+| WOSP | Draft | 仕様の運用ポリシー |
+
+W2IN Box v1.0.0 は製品のリリースであり、W2IN 1.0 規格の制定ではありません。W2IN 1.0 規格の制定も、W2IN Box の完全適合を意味しません。
 
 ## 正確に区別しておくこと
 

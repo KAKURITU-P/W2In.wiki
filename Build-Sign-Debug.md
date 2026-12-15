@@ -2,7 +2,7 @@
 
 [English](Build-Sign-Debug-EN) | **日本語**
 
-> **位置付け**: 開発者ガイド。W2IN 0.1 Beta。規範原本は `docs/05-package-format.md` §5.7、`docs/17-input-developer-guide.md` §17.10–17.12、`docs/13-release-signing.md`。参照コミット `e985a50`。
+> **位置付け**: 開発者ガイド。W2IN 1.0（2026-12-15 制定）。規範は `spec/03-package-format.md` §5.7。参考: `docs/17-input-developer-guide.md` §17.10–17.12、`docs/13-release-signing.md`。参照コミット `e1abd50`。
 > **凡例**: MUST / SHOULD / MAY は規格要件。「参照実装」は W2IN Box の挙動。
 
 ## 1. 前提
@@ -97,15 +97,28 @@ python tools/validate_schemas.py
 python -c "import json, jsonschema; s=json.load(open('schemas/manifest.schema.json', encoding='utf-8')); m=json.load(open('hello-input/manifest.json', encoding='utf-8')); jsonschema.validate(m, s); print('manifest OK')"
 ```
 
+リポジトリの適合性・境界チェック:
+
+```powershell
+python tools\run_conformance.py        # conformance/ の JSON ベクタ
+python tools\schema_boundary_check.py  # Schema の正・負・境界ケース
+python tools\check_sdk_surface.py      # SDK の公開イベントと .d.ts の一致
+python tools\check_docs_links.py       # 文書内の相対リンク
+.\gradlew.bat :runtime-core:test --console=plain
+```
+
+合格は安全性の認証ではありません（`spec/05-conformance.md`）。
+
 ## 7. 署名と配布
 
-- 署名は任意（0.1）。署名する場合は integrity が必須。
+- 署名は任意（1.0 でも必須ではない。WOSP §5）。署名する場合は integrity が必須。
 - 署名は発行者の正体を保証しない。指紋を別経路で伝える。
 - 配布方法は自由。ストアは必須ではない。
 - ファイル名は自由だが、`<id>-<version>.w2in` など分かりやすい名前にする。
 - バージョンを上げるたびに `manifest.version` を更新する。Box は更新順序に SemVer を使う。
 - リリースノートには、対応 spec / protocol、既知の制限、検証状態を書く。
-- 既存の GitHub Releases を変更しない。
+- W2IN Box のリリースでは、`versionName`、`versionCode`、必要ならパッケージ指紋も記録する（`docs/13`）。
+- 既存の GitHub Releases を変更しない。APK の内容を変える必要がある場合は新しい版として公開する。
 
 ## 8. デバッグ
 

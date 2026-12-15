@@ -2,7 +2,7 @@
 
 **English** | [日本語](Input-Events)
 
-> **Scope**: Specification explanation. Normative sources: `docs/04-protocol.md` §4.4, §4.7, §4.8; `docs/17-input-developer-guide.md` §17.7. Reference commit `e985a50`.
+> **Scope**: Specification explanation. Normative: `spec/02-protocol.md` §4.4, §4.7, §4.8. Reference: `docs/17-input-developer-guide.md` §17.7. Reference commit `e1abd50`.
 > **Legend**: MUST / SHOULD / MAY are specification requirements. "Reference implementation" means W2IN Box behaviour.
 
 ## 1. Keyboard
@@ -103,7 +103,7 @@ The runtime keeps keys (scan code + extended) and buttons in one ledger.
 - On send failure the ledger is rolled back and `NOT_CONNECTED` is returned.
 - If the transport is already disconnected, the ledger is discarded and `input.released` records `sent:0` (no replay).
 
-Release order from `docs/04-protocol.md` §4.7:
+Release order from `spec/02-protocol.md` §4.7:
 
 1. Keys: up in **reverse press order** (so modifiers end up last).
 2. Buttons: up in **reverse press order**.

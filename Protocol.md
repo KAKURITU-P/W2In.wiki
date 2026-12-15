@@ -2,7 +2,7 @@
 
 [English](Protocol-EN) | **日本語**
 
-> **位置付け**: 規格解説。規範原本は `docs/04-protocol.md` と `schemas/protocol.schema.json`。数値の正は `runtime-core/.../Protocol.kt`。参照コミット `e985a50`。
+> **位置付け**: 規格解説。規範原本は `spec/02-protocol.md` と `schemas/protocol.schema.json`。数値の正は `runtime-core/.../Protocol.kt`。参照コミット `e1abd50`。
 > **凡例**: MUST / SHOULD / MAY は規格要件。「参照実装」は W2IN Box の挙動。
 
 ## 1. トランスポート非依存
@@ -17,6 +17,7 @@
 - 未知の**フィールド**は無視してよい（MAY）
 - 未知の `type` は拒否（MUST）
 - `v` は 1 のみ。1 以外は拒否
+- 個別ペイロードの上限（`storage.set` 64 KiB、document 256 KiB など）はメッセージ上限を置き換えない。実効上限は両者の最小値（§8）
 
 ## 2. エンベロープ
 
@@ -172,10 +173,10 @@
 
 ## 7. メッセージの流れ
 
-![???](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/protocol-ja-1.svg)
+![構成図](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/protocol-ja-1.svg)
 
 <details>
-<summary>Mermaid ???</summary>
+<summary>Mermaid ソース</summary>
 
 ```text
 sequenceDiagram
@@ -205,22 +206,75 @@ sequenceDiagram
 
 </details>
 
-## 8. サイズ制限の既知の不整合
+## 8. サイズ上限の契約
 
-`docs/19-specification-maturation.md` §19.15 が記録している現行の制限:
+`spec/02-protocol.md` §4.9 より。W2IN は「メッセージ全体」と「個別ペイロード」を区別します。
 
-- クライアント → ランタイムの 1 メッセージ: **16 KiB**
-- `storage.set` の value 上限: **64 KiB**
-- document の text 上限: **256 KiB**
-- ランタイム → Web のイベントには 16 KiB の同等チェックが無い
+| 層 | 上限 | 単位 | 適用 |
+| --- | --- | --- | --- |
+| 制御メッセージ全体 | 16 KiB | UTF-8 JSON バイト列 | 双方向。大容量ペイロードを持つイベントを除く |
+| storage value | 64 KiB | デコード後の UTF-8 | 1 キー。パッケージ合計 256 KiB |
+| document text | 256 KiB | デコード後の UTF-8 | open 結果・save 要求 |
+| clipboard text | 8 KiB | デコード後の UTF-8 | `clipboard.write` |
+| share text | 16 KiB | デコード後の UTF-8 | `share.text` |
+| text | 64 コードポイント | Unicode | `text` |
 
-したがって、通常の JSON bridge では 64 KiB の保存値や 256 KiB の文書本文をクライアントから送れない一方、ランタイムは 256 KiB の document 結果をページへ送れます。**制限が一致していません。**
-
-現行の実効上限を前提に設計してください。チャンク転送（`data.begin` / `data.chunk` / `data.end` / `data.cancel`）は提案であり、実装されていません。
+- **ペイロード上限はメッセージ上限を置き換えません。** 実効ペイロードは「メッセージ上限 − エンベロープ − JSON エスケープによる増加」以下です。
+- 上限は常に**エンコード後の UTF-8 バイト数**で数えます。文字数ではありません。日本語は 1 文字 3 バイトです。
+- `requestId`、`key`、`suggestedName`、`mimeType`、`subject` などのメタデータもメッセージ予算を消費します。
+- `session.ready.limits` の値は**上限**であり、1 メッセージで同時に達成できることを意味しません。`maxMessageBytes` と併記して解釈してください。
+- Web → Runtime は両方の上限の最小値。Runtime → Web の制御メッセージは 16 KiB 以下（MUST）、大容量ペイロードを持つイベントは対応するペイロード上限以下（MUST）。
+- 読み込み可能だが書き戻せないデータがあり得ます（64 KiB の storage 値、256 KiB の document）。Runtime は黙って切り捨ててはなりません（MUST NOT）。パッケージはキー分割・エクスポート・ホストの保存 UI などで扱わなければなりません（MUST）。
+- 上限超過は `message_too_large`（メッセージ全体）または `INVALID_ARGUMENT` + `detail`（ペイロード）。セッション・入力・RDP は終了しません。
+- チャンク転送は 1.0 の必須ではありません。`docs/22-message-transfer-design.md` は 1.0 後の提案です。
 
 ## 9. レガシー TCP ではないこと
 
 このプロトコルは W2IN のセッション層です。ホストとの TCP フレームは W2IN の仕様ではありません。参照アダプタの変換は[入力イベント](Input-Events)に記載しています。
+
+## 10. ack と非同期イベントの契約
+
+`spec/02-protocol.md` §4.13 より。
+
+- Web → Runtime の各メッセージは、受理・拒否にかかわらず同期 ack を 1 つ返す（MUST）。
+- ack は W2IN API 境界の契約であり、下位トランスポートの性質ではない。非同期チャネルの場合、Runtime または Runtime 提供のアダプタが ack と `requestId` の対応を境界で提供する（MUST）。ack を提供できない生の非同期チャネルは v1 のメッセージチャネルではない。
+- ack は「Runtime が受理または拒否した」ことだけを意味する。ホスト到達・RDP 反映・非同期処理の完了を意味しない。
+- 要求と非同期結果の対応: `client.hello` → `session.ready`、`ping` → `pong`、`storage.get` → `storage.value`、`storage.set` → `storage.ack`、`document.open/save` → `document.result`、`input.releaseAll` → `input.released`。
+- ack と非同期イベントの順序は保証しない。`requestId` で対応付け、順序に依存してはならない（MUST）。
+- 同じ `requestId` の最終結果は 1 回だけ（MUST）。未知の `requestId` は無視する（MUST）。
+- セッション世代とページの active 状態を確認して配送する（MUST）。旧世代のイベントを新しいページへ配送してはならない（MUST NOT）。
+- `session.disconnect` 後、その世代の非同期イベントを送ってはならない（MUST）。
+
+## 11. capability の扱い
+
+`spec/02-protocol.md` §4.11 より。
+
+- capability は v1 では**不透明な文字列**。完全一致で feature detection する（MUST）。未知の capability は無視する（MUST）。
+- capability は権限付与ではない。`input.keyboard` capability があっても権限が付与されたことにはならない。
+- v1 では権限名、プロトコル機能（`text.unicode`）、transport 名（`transport.legacy-tcp-v1`）が混在し得る。名前空間は未整理。
+- `client.hello.capabilities` はクライアントの自己申告であり、権限でも Runtime の保証でもない。
+- 将来の名前空間・登録規則は提案（`docs/19` §19.9）。
+
+## 12. 必須フィールドと既定値
+
+`spec/02-protocol.md` §4.12 より。
+
+| メッセージ | フィールド | Schema | v1 参照実装 | 1.0 の扱い |
+| --- | --- | --- | --- | --- |
+| `pointer.button` | `down` | 必須 | 省略時 `false` | パッケージは明示する（SHOULD）。Runtime は v1 互換の既定値を維持してよい（MAY） |
+| `display.touch` | `enabled` | 必須 | 省略時 `true` | 同左 |
+
+- Runtime は上記以外の既定値を独自に作ってはならない（MUST NOT）。
+- Schema は必須、Runtime が寛容という状態は意図的な v1 の差として記録されている。
+
+## 13. エラーコードと detail
+
+`spec/02-protocol.md` §4.10 より。
+
+- `error.code` は主要な種別、`error.detail` は補助的な詳細。
+- v1 の `code` には歴史的に detail 値も入っている。`schemas/protocol.schema.json` に列挙された値は受け入れなければならない（MUST）。
+- 新しい値は追加してよい（MAY）。既存値の削除・意味変更は protocol の major 変更を必要とする。
+- パッケージは未知の `code` / `detail` を安全に無視し、ログに記録すべきである（SHOULD）。
 
 ## 次に読む
 

@@ -2,7 +2,7 @@
 
 [English](Updates-and-Versions-EN) | **日本語**
 
-> **位置付け**: 規格 + 参照実装の挙動。規範原本は `docs/21-package-updates.md`、`docs/03-spec.md` §3.11、`docs/19-specification-maturation.md` §19.12・§19.18。参照コミット `e985a50`。
+> **位置付け**: 規格 + 参照実装の挙動。規範は `spec/04-identity-permissions.md` §6.13 と `spec/06-compatibility.md`。参考: `docs/21-package-updates.md`、`docs/19-specification-maturation.md` §19.12・§19.18。参照コミット `e1abd50`。
 > **凡例**: MUST / SHOULD / MAY は規格要件。「参照実装」は W2IN Box の挙動。「提案」は未承認の将来構想。「未検証」は実機で確認されていない事項。
 
 ## 1. 何が「同じ Input」か
@@ -47,6 +47,21 @@ UI はインストール、更新、再インストール、ダウングレー�
 trust の関係も別に分類されます: 同じ署名者、署名者変更、署名削除、署名追加、未署名→未署名（同じインストール ID）、未署名インストール ID 変更。検証に失敗した署名は分類前に `PackageReader` が拒否します。
 
 ## 4. 更新の規則
+
+`spec/04-identity-permissions.md` §6.13 の規範要件（要約）:
+
+- バージョン順序は SemVer precedence（MUST）。build metadata は順序に影響しない。
+- 現行版をより低い版へ無断で置き換えてはならない（MUST NOT）。ダウングレードは明示的な承認を必要とする（MUST）。
+- 新版本は staging・検証・承認の後に切り替える（MUST）。承認まで旧版を利用可能に保つ（MUST）。
+- trust identity の変更、署名の追加/削除、権限の追加、署名付き↔未署名、未署名 install ID の変更は再承認を必要とする（MUST）。
+- 同一 trust identity の通常更新では保存データを保持すべき（SHOULD）。trust をまたぐ移行は別の明示的な判断（MUST）。
+- ロールバックは明示操作（MUST）で、保存データの互換性を保証してはならない（MUST NOT）。
+- 失敗した更新は旧版・承認・保存データを保持する（MUST）。
+- 現行版を削除しても保全版を自動昇格させない（MUST NOT）。
+- ダイアログ・文言・一覧配置などの UI は実装定義（MAY）。
+- 鍵ローテーション文書は 1.0 の必須要件ではない。
+
+以下は参照実装の詳細です。
 
 - 同じ trust identity で同じハッシュ: 重複インストールしない。再インポートで保持版に切り替えない（版管理画面が明示的な経路）。
 - 通常更新: 先に staging と検証。新しいパッケージが承認されるまで旧版を保持。同じ trust identity なら private storage、preset、設定、選択、インストール ID を引き継ぐ。
@@ -97,7 +112,7 @@ trust 変更では、新しい trust identity の承認と保存データの移�
 
 ## 9. 実装と検証の状態
 
-> **資料間の相違**: `docs/10-limitations.md` §10.2 は「パッケージ更新・ロールバックの UX は未実装」としていますが、`docs/21-package-updates.md` と `docs/19-specification-maturation.md` §19.12 は W2IN Box に実装済みとしています。ここでは後者（より具体的で新しい記録）に従い、実機検証は限定的と明記します。
+`docs/10-limitations.md` は、パッケージ更新・ロールバックが W2IN Box v0.1.0-beta.9 で実装済みと記録しています。実機検証は限定的です（`docs/21` §21.9、`docs/31` はチェックリストであり結果ではありません）。
 
 自動テストで確認済み:
 
@@ -122,12 +137,14 @@ trust 変更では、新しい trust identity の承認と保存データの移�
 
 | 種類 | 例 | 管理 |
 | --- | --- | --- |
+| W2IN 規格 | 1.0（2026-12-15 制定） | W2IN 仕様文書 |
 | パッケージ仕様 | `specVersion` 0.1 | W2IN 仕様 |
 | セッション・プロトコル | `protocolVersion` 1 | W2IN 仕様 |
 | 拡張 | extension version | 将来 |
 | SDK | 0.1 | `sdk/w2in-sdk.js` |
-| W2IN Box | 0.1.0-beta.9 | Android 参照実装 |
+| W2IN Box | **1.0.0** | Android 参照実装 |
 | 個々の Input | 0.2.1 など | Input 作者 |
+| WOSP | Draft | 仕様の運用ポリシー |
 
 将来のモデル（提案）:
 
@@ -143,8 +160,16 @@ trust 変更では、新しい trust identity の承認と保存データの移�
 
 ## 11. 互換性ポリシー
 
-- 0.1 の間は互換保証なし。
-- 破壊的な意味変更は protocol または package spec の版を上げ、移行ノートを添える。
+`spec/06-compatibility.md` の要約:
+
+- W2IN 1.0 は package 0.1・protocol 1 のままでよい（MAY）。
+- 1.x ランタイムは 0.1 / 0.1.x パッケージを形式・互換性の水準で受理する（MUST）。
+- v1 メッセージの意味を維持する（MUST）。
+- 権限識別子は 1.x で削除せず、まず廃止予定にする。
+- 未知のメッセージは拒否するが、capability-gated の追加は MAY。
+- 0.1 パッケージの受理は、署名・権限・承認・サイズ・範囲の検証を省略しない。
+- 破壊的変更は major 版と移行ノートを必要とする。
+- 廃止機能は 1.x で利用可能なまま残し、削除は次の major で行う。
 - 任意フィールドは自動的に後方互換とは限らない。読み手の未知フィールド挙動を確認する。
 
 ## 次に読む

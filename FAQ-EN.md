@@ -2,7 +2,7 @@
 
 **English** | [日本語](FAQ)
 
-> **Scope**: Frequently asked questions. Answers are based on W2IN 0.1 Beta / protocol v1, reference commit `e985a50`. Normative sources are `docs/` and `schemas/`.
+> **Scope**: Frequently asked questions. Answers are based on W2IN 1.0 (adopted 2026-12-15) / package 0.1 / protocol v1, reference commit `e1abd50`. Normative sources are `spec/`, `schemas/` and `conformance/`.
 
 ## Basics
 
@@ -52,9 +52,21 @@ No. It is a convention. Any safe relative path works.
 
 `.w2in` 8 MiB, 32 MiB extracted, 8 MiB per entry, 512 entries, manifest 64 KiB.
 
+### What is the difference between W2IN 1.0 and `specVersion` 0.1?
+
+They are different axes. **W2IN 1.0** is the revision of the normative documents (adopted 2026-12-15); **`specVersion` 0.1** is the `.w2in` package-format version. W2IN 1.0 may keep package format 0.1 and session protocol 1 (MAY). `protocolVersion` is the wire/message compatibility version.
+
+### Is W2IN Box 1.0.0 the W2IN 1.0 specification?
+
+No. W2IN Box v1.0.0 is a **product release** of the Android reference implementation (versionCode 13), not adoption of the specification. Box is also not fully conformant (`spec/08`).
+
+### Is WOSP final?
+
+No. WOSP remains a **Draft**. Its policy adds no restrictions beyond Apache-2.0, but patent and trademark questions remain unconfirmed (`docs/29`).
+
 ### Is signing required?
 
-Optional in 0.1. If you sign, `integrity` is mandatory. Unsigned packages without integrity can be installed with explicit approval.
+Optional. It is not mandatory at 1.0 either (WOSP §5). If you sign, `integrity` is mandatory. Unsigned packages without integrity can be installed with explicit approval.
 
 ### Does a signature make it safe?
 
@@ -122,17 +134,17 @@ No. Press and release Shift/Ctrl/Alt explicitly. `W2IN.key.chord()` helps with s
 
 ### Can I use the Back key?
 
-In W2IN Box, Android Back is owned by Box. The specification does not require Back for packages. Provide in-page navigation and your own close controls.
+In W2IN Box, Android Back is owned by Box. The specification does not require Back for packages. Provide in-page navigation and your own close controls. There is a report that a flick can conflict with the system Back gesture; runtime-side control is under consideration (no fix date, `docs/32`).
 
 ## Status and verification
 
 ### Is final RDP injection verified?
 
-**No. It is unverified.** Evidence stops at the host input handler.
+The representative **confirmed it working on 2026-12-15** (update in `docs/26`, `docs/30` §30.5). Input types, device and host details were not recorded. Earlier Beta evidence stopped at the host input handler, and that record remains as history.
 
 ### Is there a conformance certification?
 
-No. A conformance test suite is a proposal; there is no certification program.
+No. There is no certification program. A minimal conformance test suite exists in the repository (`conformance/`), but passing it is not a safety certificate. W2IN Box is not fully conformant.
 
 ### Which devices were tested?
 
@@ -144,7 +156,7 @@ This repository contains no iOS runtime. The specification is implementation-ind
 
 ### What if this Wiki disagrees with the specification?
 
-The normative sources (`docs/`, `schemas/`) win. If you find a contradiction, do not silently fill it in; report it with the version, commit and exact location.
+The normative sources (`spec/`, `schemas/`, `conformance/`) win. If you find a contradiction, do not silently fill it in; report it with the version, commit and exact location.
 
 ## Read next
 

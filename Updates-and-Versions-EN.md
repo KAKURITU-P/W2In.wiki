@@ -2,7 +2,7 @@
 
 **English** | [日本語](Updates-and-Versions)
 
-> **Scope**: Specification + reference implementation behaviour. Normative sources: `docs/21-package-updates.md`, `docs/03-spec.md` §3.11, `docs/19-specification-maturation.md` §19.12 and §19.18. Reference commit `e985a50`.
+> **Scope**: Specification + reference implementation behaviour. Normative: `spec/04-identity-permissions.md` §6.13 and `spec/06-compatibility.md`. Reference: `docs/21-package-updates.md`, `docs/19-specification-maturation.md` §19.12 and §19.18. Reference commit `e1abd50`.
 > **Legend**: MUST / SHOULD / MAY are specification requirements. "Reference implementation" means W2IN Box behaviour. "Proposal" means an unapproved future design. "Unverified" means not confirmed on a device.
 
 ## 1. What counts as "the same Input"
@@ -47,6 +47,21 @@ The UI distinguishes install, update, reinstall, downgrade and trust change.
 Trust relations are classified separately: same signer, signer changed, signature removed, signature added, unsigned-to-unsigned (same install ID), unsigned install ID changed. A signature that fails verification is rejected by `PackageReader` before any classification.
 
 ## 4. Update rules
+
+Normative requirements from `spec/04-identity-permissions.md` §6.13 (summary):
+
+- Version ordering uses SemVer precedence (MUST). Build metadata does not affect order.
+- A runtime MUST NOT silently replace the current version with a lower one. Downgrades require explicit approval (MUST).
+- A new version is staged, verified and approved before switching (MUST). The old version stays usable until approval (MUST).
+- Re-approval is required (MUST) when the trust identity changes, a signature is added or removed, permissions are added, signed↔unsigned changes, or the unsigned install ID changes.
+- A normal update of the same trust identity SHOULD keep saved data. Cross-trust migration is a separate explicit decision (MUST).
+- Rollback is an explicit action (MUST) and MUST NOT guarantee saved-data compatibility.
+- A failed update keeps the old version, approvals and saved data (MUST).
+- Deleting the current version MUST NOT automatically promote a retained one.
+- Dialogs, wording and list layout are implementation-defined (MAY).
+- A key-rotation document is not a 1.0 requirement.
+
+The following are reference-implementation details.
 
 - Same trust identity and same hash: no duplicate install. Re-importing never switches the current version to a retained one; the version manager is the explicit path.
 - Normal update: stage and validate first; keep the old package until the new one is approved; preserve private storage, presets, settings, selection and install ID for the same trust identity.
@@ -97,7 +112,7 @@ For a trust change, the dialog shows separate controls for approving the new tru
 
 ## 9. Implementation and verification
 
-> **Sources disagree**: `docs/10-limitations.md` §10.2 says the package update/rollback UX is not implemented, while `docs/21-package-updates.md` and `docs/19-specification-maturation.md` §19.12 say it is implemented in W2IN Box. This page follows the latter (the more specific, newer record) and states that device verification is limited.
+`docs/10-limitations.md` records that package update/rollback is implemented in W2IN Box v0.1.0-beta.9. Device verification is limited (`docs/21` §21.9; `docs/31` is a checklist, not a result).
 
 Covered by automated tests:
 
@@ -122,12 +137,14 @@ Not yet verified on a device:
 
 | Type | Example | Managed by |
 | --- | --- | --- |
+| W2IN specification | 1.0 (adopted 2026-12-15) | W2IN specification documents |
 | Package specification | `specVersion` 0.1 | W2IN specification |
 | Session protocol | `protocolVersion` 1 | W2IN specification |
 | Extension | extension version | Future |
 | SDK | 0.1 | `sdk/w2in-sdk.js` |
-| W2IN Box | 0.1.0-beta.9 | Android reference implementation |
+| W2IN Box | **1.0.0** | Android reference implementation |
 | Individual Input | e.g. 0.2.1 | Input author |
+| WOSP | Draft | Operating policy for the specification |
 
 Proposed long-term model:
 
@@ -143,9 +160,17 @@ Current state: same-identity in-place updates, per-identity current references, 
 
 ## 11. Compatibility policy
 
-- No compatibility guarantee during 0.1.
-- Breaking semantic changes raise the protocol or package-spec version and come with a migration note.
-- Optional fields are not automatically backward compatible. Check how readers handle unknown fields.
+Summary of `spec/06-compatibility.md`:
+
+- W2IN 1.0 may keep package 0.1 and protocol 1 (MAY).
+- A 1.x runtime MUST accept 0.1 / 0.1.x packages at the format/compatibility level.
+- v1 message meanings MUST be kept.
+- Permission identifiers MUST NOT be removed in 1.x; deprecate first.
+- Unknown messages are rejected, but capability-gated additions are MAY.
+- Accepting a 0.1 package does not bypass signature, permission, approval, size or range checks.
+- Breaking changes require a major version and a migration note.
+- Deprecated features stay available in 1.x and are removed in the next major.
+- Optional fields are not automatically backward compatible. Check reader behaviour for unknown fields.
 
 ## Read next
 

@@ -2,7 +2,7 @@
 
 **English** | [日本語](Runtime-Development)
 
-> **Scope**: Implementation guide. Normative sources: `docs/03-spec.md` §3.10, `docs/08-architecture.md`, `docs/06-auth-permissions.md` §6.7. Reference commit `e985a50`.
+> **Scope**: Implementation guide. Normative: `spec/01-overview.md` §3.10, `spec/04-identity-permissions.md` §6.7, `spec/07-web-environment.md`. Reference: `docs/08-architecture.md`. Reference commit `e1abd50`.
 > **Legend**: MUST / SHOULD / MAY are specification requirements. "Reference implementation" means W2IN Box behaviour.
 
 ## 1. Runtime responsibilities
@@ -151,6 +151,9 @@ No further abstraction is specified. W2IN has no standard transport yet; Beta im
 - Release held input on revocation, management UI, blur, WebView destruction, app stop and disconnect.
 - Shutdown order is release → flush → stop.
 - Never replay held input after reconnecting.
+- Return exactly one synchronous ack per message (MUST). An ack means accepted or rejected only, not host delivery or completion of asynchronous work.
+- Ack and asynchronous event order is not guaranteed. Packages correlate by `requestId` (`spec/02` §4.13).
+- Before delivering an asynchronous event, check the session generation and the page's active state (MUST). Never deliver old-generation events to a new page (MUST NOT).
 
 ### Generation binding (reference implementation)
 
@@ -174,6 +177,8 @@ The specification does not require WebView. The execution environment must never
 - Prevent native JS dialogs from impersonating trusted UI. HTML `<dialog>` MUST be supported.
 - Prevent package content from covering or interfering with runtime UI (MUST NOT).
 - Report viewport changes.
+- Meet the minimum contract in `spec/07-web-environment.md`: HTML/DOM, CSS (Flexbox/Grid), ECMAScript 2017, timers, Pointer Events and keyboard, focus / IME / `<dialog>`, UTF-8, relative resources from the package origin, and the W2IN message channel.
+- Expose no external network, cross-package storage, native APIs, arbitrary filesystem access, clipboard read, camera/microphone/location, or RDP credentials (MUST NOT).
 
 Reference (WebView) details are in [Runtime security](Runtime-Security-EN) and [W2IN Box](W2IN-Box-EN).
 
@@ -208,10 +213,12 @@ A minimal runtime satisfying the MUST requirements:
 - [ ] Foreground/active gate
 - [ ] Held-input ledger and guaranteed release
 - [ ] Range and argument validation
-- [ ] Rate and size limits
+- [ ] Rate and size limits (16 KiB message, per-payload maxima and their minimum)
+- [ ] Synchronous ack / asynchronous event contract
 - [ ] Structured ack / error
 - [ ] Per-package execution isolation
-- [ ] Storage namespace isolation
+- [ ] Storage isolation by storage principal (Package ID + Trust identity)
+- [ ] Minimum web execution environment contract
 - [ ] Reject unknown messages and permissions
 
 If a feature is not implemented, do not claim it; return `NOT_SUPPORTED`.

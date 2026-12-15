@@ -2,7 +2,7 @@
 
 [English](Package-Format-EN) | **日本語**
 
-> **位置付け**: 規格解説。規範原本は `docs/05-package-format.md` と `schemas/manifest.schema.json`。参照コミット `e985a50`。
+> **位置付け**: 規格解説。規範原本は `spec/03-package-format.md` と `schemas/manifest.schema.json`。参照コミット `e1abd50`。
 > **凡例**: MUST / SHOULD / MAY は規格要件。「参照実装」は W2IN Box の挙動。
 
 ## 1. .w2in とは
@@ -73,7 +73,7 @@ sample.w2in
 
 | フィールド | 必須 | 規則 |
 | --- | --- | --- |
-| `specVersion` | ◯ | `0.1` または `0.1.N` |
+| `specVersion` | ◯ | `0.1` または `0.1.N`。**パッケージ形式の版であり、W2IN 規格の版ではない**（W2IN 1.0 でも 0.1） |
 | `id` | ◯ | `^[a-z][a-z0-9]*([._-][a-z0-9]+)*$`、3..64 文字 |
 | `name` | ◯ | 1..64 文字、制御文字なし |
 | `version` | ◯ | SemVer `X.Y.Z`（`-pre` / `+build` 可）。先頭ゼロ不可 |
@@ -138,7 +138,7 @@ sample.w2in
 - integrity がある場合はアイコンも列挙する必要があります。
 - アイコンは**身元のヒントであり、信頼の証拠ではありません**。
 
-> **状態の注意**: Runtime Core の検証は実装済みです。W2IN Box の表示は beta.8 の CHANGELOG に実装済みとありますが、`docs/19-specification-maturation.md` §19.3 は表示・実機検証を未完了としています。資料間で状態が異なるため、全条件の実機検証は限定的と扱ってください。
+> **状態**: Runtime Core の検証と W2IN Box の表示は実装済み（beta.8）。実機での全条件の検証は未完了です（`docs/19` §19.3）。
 
 ## 7. ビルドの決定性（参照ツール）
 
@@ -152,6 +152,8 @@ sample.w2in
 6. 書き出す前に `PackageReader` で自己検証。
 
 同じ入力と鍵からは同じバイト列の `.w2in` が得られます。
+
+> ソース manifest の `integrity` は省略してよい（ビルドで上書きされる）。空の `"integrity": {"algorithm":"sha256","files":{}}` を残したまま ZIP 化すると検証に失敗します。
 
 ```powershell
 .\gradlew.bat :tools:run --args="build packages/fx dist/fx.w2in --key tools/keys/dev.w2in.reference.private --key-id dev.w2in.reference"

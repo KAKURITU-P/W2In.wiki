@@ -2,7 +2,7 @@
 
 **English** | [日本語](No-Android-Toolchain)
 
-> **Scope**: Practical guide. **Authoring** and **packaging** an Input do not require an Android build environment. Running it does require a W2IN runtime. Reference commit `e985a50`.
+> **Scope**: Practical guide. **Authoring** and **packaging** an Input do not require an Android build environment. Running it does require a W2IN runtime. Reference commit `e1abd50`.
 
 ## 1. Bottom line
 

@@ -2,7 +2,7 @@
 
 [English](What-is-W2IN-EN) | **日本語**
 
-> **位置付け**: 規格解説。参照版: W2IN 0.1 Beta / protocol v1、参照コミット `e985a50`（2026-12-15）。
+> **位置付け**: 規格解説。参照版: W2IN 1.0（2026-12-15 制定）/ package 0.1 / protocol v1、参照コミット `e1abd50`（2026-12-15）。
 > **凡例**: MUST / SHOULD / MAY は規格要件。「参照実装」は W2IN Box の挙動。「提案」は未承認の将来構想。「未検証」は確認されていない事項。
 
 ## 1. 一言でいうと
@@ -50,7 +50,7 @@
 | 何か | 規格（パッケージ形式、プロトコル、ランタイム要件） | Android 向けの**参照ランタイム実装** |
 | 依存 | 実装非依存 | Android / WebView を使う |
 | 提供物 | 仕様文書、JSON Schema、SDK、参照パッケージ | APK（`W2IN-Box.apk`） |
-| バージョン | `specVersion` 0.1、`protocolVersion` 1 | アプリのバージョン（例: 0.1.0-beta.9） |
+| バージョン | W2IN 規格 1.0（2026-12-15 制定）、package `specVersion` 0.1、`protocolVersion` 1 | アプリのバージョン **v1.0.0**（versionCode 13） |
 | 関係 | 規格が原本 | 規格を実装する一例 |
 
 W2IN Box の UI・管理画面・バックキー操作・バージョン管理画面は**製品固有の挙動**であり、規格の必須要件ではありません。逆に、Box が対応していないことも規格が要求しない限り「非適合」とは限りません。
@@ -61,7 +61,7 @@ W2IN には「公式認定クライアント一覧」のようなものがあり
 
 | 役割 | 例 | 状態 |
 | --- | --- | --- |
-| **Runtime**（パッケージを検証・実行） | W2IN Box | 参照実装。Android。Beta |
+| **Runtime**（パッケージを検証・実行） | W2IN Box | 参照実装。Android。**v1.0.0**（完全適合ではない） |
 | | 独立 Runtime | 規格上は可能。この Wiki で確認済みの第三者 Runtime はない |
 | **Input**（パッケージ） | `packages/sample`, `packages/minimal` | 参照・テンプレート |
 | | VN / FX | 公式 Input は [W2In-Pads](https://github.com/KAKURITU-P/W2In-Pads) が開発・配布。W2IN の特権は持たない |
@@ -79,10 +79,10 @@ W2IN には「公式認定クライアント一覧」のようなものがあり
 
 ## 5. 設計の層
 
-![???](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/what-is-w2in-ja-1.svg)
+![構成図](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/what-is-w2in-ja-1.svg)
 
 <details>
-<summary>Mermaid ???</summary>
+<summary>Mermaid ソース</summary>
 
 ```text
 flowchart TB
@@ -117,10 +117,13 @@ flowchart TB
 
 ## 7. 最初に知っておくべき制約
 
-- 仕様は **Beta** で暫定的です。0.1 の間は互換保証がありません。
-- 実 RDP セッションへの最終注入は**未検証**です。参照実装の証跡はホストの入力ハンドラによる受信までです。
+- W2IN 1.0 は 2026-12-15 に**正式制定**されました。WOSP は **Draft** です。
+- 実 RDP セッションへの最終入力注入は**代表が 2026-12-15 に動作確認**しました（詳細は未記録）。それ以前の Beta 証跡はホストの入力ハンドラによる受信までで、履歴として残っています。
 - 署名の**trust anchor は仕様上未定義**です。参照実装は TOFU による鍵指紋のピン留めのみを行います。
 - legacy TCP には認証・ack・自動解放がありません。
+- W2IN Box v1.0.0 は製品版ですが、**完全適合ではありません**（`spec/08`）。
+- 適合性テストは最小限で、認定制度はありません。
+- フリックと Android の戻るジェスチャーが競合する場合があるとの報告があります（修正時期未定、`docs/32`）。
 - セキュリティ監査は行われていません。
 
 ## 次に読む

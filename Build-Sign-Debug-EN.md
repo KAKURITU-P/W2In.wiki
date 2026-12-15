@@ -2,7 +2,7 @@
 
 **English** | [日本語](Build-Sign-Debug)
 
-> **Scope**: Developer guide. W2IN 0.1 Beta. Normative sources: `docs/05-package-format.md` §5.7, `docs/17-input-developer-guide.md` §17.10–17.12, `docs/13-release-signing.md`. Reference commit `e985a50`.
+> **Scope**: Developer guide. W2IN 1.0 (adopted 2026-12-15). Normative: `spec/03-package-format.md` §5.7. Reference: `docs/17-input-developer-guide.md` §17.10–17.12, `docs/13-release-signing.md`. Reference commit `e1abd50`.
 > **Legend**: MUST / SHOULD / MAY are specification requirements. "Reference implementation" means W2IN Box behaviour.
 
 ## 1. Prerequisites
@@ -97,15 +97,28 @@ Validate only your manifest:
 python -c "import json, jsonschema; s=json.load(open('schemas/manifest.schema.json', encoding='utf-8')); m=json.load(open('hello-input/manifest.json', encoding='utf-8')); jsonschema.validate(m, s); print('manifest OK')"
 ```
 
+Repository conformance and boundary checks:
+
+```powershell
+python tools\run_conformance.py        # JSON vectors under conformance/
+python tools\schema_boundary_check.py  # Schema positive/negative/boundary cases
+python tools\check_sdk_surface.py      # SDK events vs .d.ts
+python tools\check_docs_links.py       # relative links in documents
+.\gradlew.bat :runtime-core:test --console=plain
+```
+
+Passing is not a safety certification (`spec/05-conformance.md`).
+
 ## 7. Signing and distribution
 
-- Signing is optional (0.1). If you sign, integrity is mandatory.
+- Signing is optional (not mandatory at 1.0 either; WOSP §5). If you sign, integrity is mandatory.
 - A signature does not prove who you are. Communicate the fingerprint out of band.
 - Distribution is up to you; a store is not required.
 - File names are free, but `<id>-<version>.w2in` is clear.
 - Bump `manifest.version` for every update. Box uses SemVer for update ordering.
 - Release notes should state supported spec/protocol, known limits and verification status.
-- Do not modify existing GitHub Releases.
+- W2IN Box releases should record `versionName`, `versionCode` and package fingerprints when relevant (`docs/13`).
+- Do not modify existing GitHub Releases. If APK content must change, publish a new version.
 
 ## 8. Debugging
 

@@ -2,19 +2,22 @@
 
 [English](Specification-Overview-EN) | **日本語**
 
-> **位置付け**: 規格解説。W2IN 0.1 Beta / protocol v1。規範原本は `docs/03-spec.md`、`docs/04-protocol.md`、`docs/05-package-format.md`、`schemas/`。参照コミット `e985a50`。
-> **凡例**: MUST / SHOULD / MAY は規格要件。「参照実装」は W2IN Box の挙動。「提案」は未承認の将来構想。
+> **位置付け**: 規格解説。**W2IN 1.0（2026-12-15 制定）**、package `specVersion` 0.1、session `protocolVersion` 1。規範原本は `spec/`（索引: `spec/README.md`）、`schemas/`、SDK 型定義、`conformance/`。参照コミット `e1abd50`（2026-12-15）。W2IN Box の製品版は v1.0.0、WOSP は Draft。
+> **凡例**: MUST / SHOULD / MAY は規格要件（`spec/CONVENTIONS.md`）。「参照実装」は W2IN Box の挙動。「提案」は未承認の将来構想。「未検証」は確認されていない事項。
 
 ## 1. 仕様の範囲
 
-W2IN 0.1 は次を定めます。
+W2IN 1.0（2026-12-15 制定）は次を定めます。
 
-1. **パッケージ層** — ZIP レイアウト、manifest、任意の整合性、任意の署名、権限宣言。実装非依存。
-2. **セッション層** — WebView（または他の HTML 実行環境）とランタイムの間の JSON メッセージ。実装非依存だが、ランタイムの能力に依存する。
-3. **ランタイム層** — 権限、承認、押下台帳、リソース制限、UI の強制。
-4. **トランスポート層** — ホストへの入力経路。**W2IN 仕様の一部ではない。**
+1. **パッケージ層** — ZIP レイアウト、manifest、任意の整合性、任意の署名、権限宣言。実装非依存（`spec/03`）。
+2. **セッション層** — HTML 実行環境とランタイムの間の JSON メッセージ、ack、イベント、サイズ契約（`spec/02`）。
+3. **ランタイム層** — 権限、承認、押下台帳、リソース制限、UI の強制（`spec/04`、`spec/05`）。
+4. **Web 実行環境** — HTML 実行環境が提供すべき最小契約（`spec/07`）。
+5. **トランスポート層** — ホストへの入力経路。**W2IN 仕様の一部ではありません。**
 
 HTML/CSS/JS が主要な開発技術です。WebView は参照実装の一手段にすぎません。SDK は任意で、実装は独自 SDK を持つことができます。
+
+> **規範文書の言語**: `spec/01`–`04` は日本語、`spec/05`–`08`、`README`、`CONVENTIONS` は英語です。公式な翻訳の位置付けはまだ定義されていません。この Wiki の英語版は説明の翻訳であり、規範ではありません。
 
 ## 2. 用語集
 
@@ -29,20 +32,24 @@ HTML/CSS/JS が主要な開発技術です。WebView は参照実装の一手段
 | **承認 (approval)** | ユーザーがパッケージの実行と権限付与を明示的に許可すること |
 | **押下台帳 (ledger)** | 送信済みの key/button down を追跡し、必ず up に戻すための状態 |
 | **実効権限** | 宣言 ∩ ユーザー承認 ∩ ランタイム実装 |
-| **能力 (capability)** | ランタイムが実装する機能。権限の付与ではない |
+| **能力 (capability)** | ランタイムが実装する機能。権限の付与ではない。v1 では不透明な文字列で、完全一致で検出する |
 | **ハンドシェイク** | `client.hello` と `session.ready` のやり取り |
 | **アクティブセッション** | ハンドシェイク済みで、前面にあり、停止していないセッション |
 | **保持入力 (held input)** | down を送ったがまだ up を送っていないキー・ボタン |
 | **パッケージ指紋** | `.w2in` 全体の SHA-256 |
 | **署名鍵指紋** | 署名に使われた公開鍵の SHA-256 |
 | **未署名インストール ID** | 未署名パッケージのインストールを識別する永続 ID |
-| **trust identity** | 署名付きなら署名鍵指紋、未署名ならインストール ID |
+| **Package ID** | `manifest.id`。自己申告の論理 identity |
+| **Trust identity** | 署名付きなら署名公開鍵の SHA-256、未署名なら永続インストール ID |
+| **Storage principal** | Package ID + Trust identity。保存領域の分離単位 |
+| **Content identity** | `.w2in` 全体の SHA-256。作者を示さない |
 | **TOFU** | Trust On First Use。初回承認時に鍵指紋をピン留めする方式 |
 | **適合性 (conformance)** | 規格の要件を満たすこと。認証プログラムではない |
+| **プロファイル** | 適合性の主張の範囲。Package / Runtime / Adapter / SDK（任意） |
 
 ## 3. セキュリティ原則（規範）
 
-`docs/03-spec.md` §3.3 の規範原則です。
+`spec/01-overview.md` §3.3 の規範原則です。
 
 1. パッケージは**既定で untrusted**。署名の有無は信頼の代替にしない。
 2. 権限は**既定で拒否**。宣言・承認・実装のすべてが揃ったものだけを有効化する（MUST）。
@@ -77,48 +84,125 @@ HTML/CSS/JS が主要な開発技術です。WebView は参照実装の一手段
 
 > **重要**: 署名は「この manifest がこの鍵の持ち主によって作られ、改変されていない」ことを示しますが、**発行者が誰か**は保証しません。`publisher.id` と鍵の結び付きも保証されません。
 
-## 5. バージョンの種類
+`spec/04` §6.12 は Package ID・Trust identity・Content identity を別概念として扱うことを MUST とし、Package ID だけを認証・分離境界にすることを禁止しています（MUST NOT）。具体的な分離機構（Web Origin、パーティション、コンテナ等）は実装定義です（MAY）。
 
-これらは独立しています（[更新とバージョン](Updates-and-Versions)）。
+## 5. バージョンとリリースの軸
 
-| 名前 | 現在の値 | 意味 |
+これらは**独立**しています（`spec/06-compatibility.md`）。
+
+| 軸 | 現在の値 | 意味 |
 | --- | --- | --- |
-| `specVersion` | `0.1`（`0.1.x` 可） | パッケージ仕様 |
-| `protocolVersion` | `1` | セッション層のワイヤ互換 |
-| package `version` | Input ごと | Input の SemVer |
-| SDK version | `0.1` | `window.W2IN.version` |
-| W2IN Box version | 例: `0.1.0-beta.9` | 参照ランタイムのアプリ版 |
+| **W2IN 規格** | **1.0（2026-12-15 制定）** | 規範文書の改訂。1.0 は安定性の宣言で、機能追加ではない |
+| **package `specVersion`** | **0.1**（`0.1.x` 可） | `.w2in` の manifest / パッケージ形式。**規格の版ではない** |
+| **session `protocolVersion`** | **1** | ワイヤ・メッセージ互換 |
+| 拡張 | なし | capability-gated の将来拡張 |
+| SDK | 0.1 | 任意の公式 SDK。独自の 1.0 まで 0.x |
+| **W2IN Box** | **1.0.0**（versionCode 13） | Android 参照実装の製品版 |
+| Input | 個別 | 各パッケージの SemVer |
+| **WOSP** | **Draft** | 仕様の運用ポリシー。採用前 |
 
-- 破壊的変更は `protocolVersion` を上げ、manifest の `protocol.min/max` で交渉する。
-- 0.1 の間は互換保証をしない。
+- **W2IN 1.0 は package 0.1・protocol 1 のままでよい**（MAY）。
+- `specVersion` はパッケージ形式の版であり、W2IN 規格 1.0 を意味しません。
+- 製品のバージョンから規格の適合性を推定してはなりません（MUST NOT）。
+- W2IN Box v1.0.0 は製品リリースであり、W2IN 1.0 の制定ではありません。
 
-## 6. 適合性の役割
+## 6. W2IN 1.0 が意味すること・意味しないこと
 
-`docs/03-spec.md` §3.10 より。
+**意味すること（安定性の宣言）**
 
-**ランタイム**は次を満たします。
+- 規範文書が特定され、一貫している。
+- パッケージ形式とプロトコルの意味が 1.x 系で凍結される。
+- 1.x ランタイムは 0.1 の機能だけを使うパッケージを形式・互換性の水準で受理する。
+- 互換性と廃止の規則が公開される。
+- 主張するプロファイルに対応する適合性テストが存在する。
+- セキュリティ境界が記述される。
+- WOSP の状態が定義される。
 
-- manifest を厳格に検証し、未知の権限を拒否する。
-- セッション層のメッセージを検証し、ack を返す。
-- 実効権限を計算し、未認可操作を転送しない。
-- 押下台帳を持ち、解放を保証する。
-- 実装する capability を `session.ready` で正しく列挙する。
-- 実装しない機能を「実装済み」と詐称しない。
+**意味しないこと**
 
-**パッケージ**は次を満たします。
+- すべての任意 capability やホスト API。
+- Android、WebView、特定 OS。
+- TOFU / 明示承認を超える署名の信頼。
+- RDP セッションの安全性。
+- 第三者の特許からの自由。
+- W2IN Box の完全適合。
+- すべての 0.2 提案の実装。
 
-- 有効な manifest と entry を持つ。
-- 要求する権限を最小にする（SHOULD）。
-- `client.hello` を最初に送る。
-- 受信した `error` を無視せず、必要に応じて UI に出す（SHOULD）。
+> **状態の注意**: W2IN 1.0 は 2026-12-15 に正式制定されました（`spec-v1.0`）。規範文書の索引は `spec/README.md`、制定記録は `spec/09-adoption.md` です。
 
-**アダプタ**は次を満たします。
+### 規格タグの履歴
 
-- 対象ホストのプロトコルに忠実で、W2IN の意味論を壊さない。
-- 能力差（認証なし・ack なし等）を文書化する。
-- 切断時に二重入力を避ける（再送より取りこぼしを選ぶ）。
+| タグ | コミット | 意味 |
+| --- | --- | --- |
+| `spec-v1.0-rc1` | `de66a36` | RC1 公開レビュー |
+| `spec-v1.0-rc2` | `59d2e15` | RC2 公開レビュー |
+| **`spec-v1.0`** | **`e1abd50`** | **正式制定（2026-12-15）** |
 
-## 7. 非目標
+製品タグ（`v1.0.0-rc.1`、`v1.0.0`）は別名前空間です。
+
+## 7. 適合性プロファイルと主張
+
+`spec/05-conformance.md` より。認定制度は存在せず、「W2IN certified」と表示してはなりません。
+
+| プロファイル | 対象 | 最低限の主張 |
+| --- | --- | --- |
+| **Package** | `.w2in` | パッケージ形式と使用するプロトコル・メッセージ |
+| **Runtime** | パッケージを実行するホスト | パッケージ検証、権限強制、セッション、制限 |
+| **Adapter** | W2IN 入力からホストへの橋渡し | 保持する W2IN 意味論と、ホスト側で満たせない制限 |
+| **SDK（任意）** | 公式 SDK または別のクライアントライブラリ | 実装する API 表面 |
+
+主張には、規格バージョン、プロトコル版、プロファイルと capability、未対応 capability、必要ならプラットフォームを書きます。部分的な主張は、満たしていない MUST を列挙しなければなりません。
+
+例:
+
+> 「W2IN 1.0 runtime、protocol 1、キーボードとポインタ、legacy TCP adapter、`input.display-touch` 非対応」
+
+W2IN Box は完全適合ではありません（`spec/08-reference-implementation-status.md`）。
+
+## 8. 互換性ポリシー
+
+`spec/06-compatibility.md` の要約:
+
+- 1.x ランタイムは `specVersion` 0.1 / 0.1.x で protocol 1 を含むパッケージを形式・互換性の水準で**受理 MUST**。
+- 「0.1 だから実行する」ではありません。不正署名、未宣言・未承認の権限、承認の欠如、範囲外の値は従来どおり拒否します。
+- 1.x で権限識別子を削除してはなりません。まず廃止予定にします。
+- 未知のメッセージは拒否しますが、capability-gated のメッセージは追加できます。
+- セキュリティ境界（生の RDP・ネットワーク・ファイル・Android 入力 API を渡さない）を維持します。
+- 破壊的変更は major 版と移行ノートを必要とします。
+- 廃止機能は 1.x で利用可能なまま残し、削除は次の major で行います。
+
+## 9. 最小 Web 実行環境
+
+`spec/07-web-environment.md` は、特定の OS・ブラウザエンジン・WebView を要求せず、次を MUST とします（要約）。
+
+- HTML / DOM、CSS（Flexbox / Grid）
+- ECMAScript 2017（`async` / `await` を含む）
+- `Promise`, `JSON`, `Map`, `Set`, `Symbol`, `Array.from`, template literals
+- タイマー
+- Pointer Events とキーボードイベント
+- focus、テキスト入力、IME composition、HTML `<dialog>`
+- UTF-8
+- パッケージ origin からの相対リソース読み込み
+- W2IN メッセージチャネル
+
+外部ネットワーク、パッケージ間保存、ネイティブ API、任意ファイルアクセス、クリップボード読取、カメラ・マイク・位置情報、RDP 資格情報を公開してはなりません（MUST NOT）。`conformance/web-environment/` に手動プローブがあります。
+
+## 10. 規範ソースの優先順位と文書クラス
+
+`spec/CONVENTIONS.md` §11 の優先順位:
+
+1. `spec/` の規範仕様本文
+2. JSON Schema とプロトコル定義
+3. 適合性ベクタ
+4. SDK と型定義
+5. 参照実装
+6. 実装メモ・informative 文書
+
+文書クラス: **Normative**（要件を持つ）、**Informative**（説明・記録）、**Implementation note**（特定実装）、**Verification record**（検証記録）、**Proposal**（未実装の将来設計）。
+
+実装と仕様が食い違う場合、誤った文書に合わせて実装を変えるのではなく、調査・証跡記録・適切な修正を行います。`pointer.move` の倍率問題はその前例です。
+
+## 11. 非目標
 
 - RDP クライアント自体の再実装。
 - Android への入力注入（untrusted 経路のみ）。
@@ -126,20 +210,7 @@ HTML/CSS/JS が主要な開発技術です。WebView は参照実装の一手段
 - 特定 UI フレームワークの強制。
 - VN/FX の完全なコード移植（操作互換を評価する）。
 
-## 8. 規範ソースの優先順位
-
-矛盾を解消するときの優先順位（`docs/19-specification-maturation.md` §19.17）:
-
-1. 規範仕様の本文
-2. JSON Schema とプロトコル定義
-3. テストベクタ
-4. SDK と型定義
-5. 参照実装
-6. 実装固有のメモ
-
-実装と仕様が食い違う場合、誤った文書に合わせて実装を変えるのではなく、調査・証跡記録・適切な修正を行います。`pointer.move` の倍率問題はその前例です。
-
-## 9. 中核原則
+## 12. 中核原則
 
 > Common APIs, individual permissions, non-destructive rejection, transparent trust decisions, and freedom of implementation.
 
