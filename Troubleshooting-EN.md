@@ -141,6 +141,24 @@ Include in a report:
 
 Never include RDP credentials, private keys or tokens.
 
+## 13. Back gesture conflicts with a flick
+
+**Symptom**: While performing a flick in an Input, the Android system Back gesture may fire and navigate to the W2IN Box management menu. This is a report.
+
+**Status**:
+
+- Not reproduced or verified in this environment (unverified).
+- Runtime-side navigation control improvements are being considered.
+- Fix timing is undecided.
+
+**What to check meanwhile**:
+
+- Does the flick start inside the screen-edge Back gesture area?
+- If the management menu opens, can you return to the Input with Back?
+- Does the Input provide an in-page close action or alternative navigation?
+
+**Design constraint**: A package must never be able to completely block the runtime's management UI or emergency escape route.
+
 ## Read next
 
 - [FAQ](FAQ-EN)

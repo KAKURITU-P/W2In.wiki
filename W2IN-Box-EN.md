@@ -111,6 +111,9 @@ From `docs/10-limitations.md` and `docs/11-verification.md`:
 - `display.config` arrives once right after connection. If the WebView starts slowly, `session.ready` may not include `display`; the SDK must wait for the `config` event.
 - Display does not release held keys on disconnect. Other clients can leave stuck keys.
 - Display's event log is only visible when RDP is not connected.
+- A flick gesture may conflict with the Android system Back gesture and navigate to the management menu unintentionally (reported; not reproduced or verified here).
+- Runtime-side navigation control improvements are being considered.
+- Fix timing for the above is undecided.
 
 ## 8. Developer features
 
