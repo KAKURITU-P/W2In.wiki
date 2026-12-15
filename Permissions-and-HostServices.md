@@ -19,7 +19,12 @@
 - 入力の送出には、さらに**前面の実行セッション**が必要です。
 - `capabilities`（`session.ready`）はランタイムが実装する機能の全体で、権限の付与ではありません。
 
-```mermaid
+![???](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/permissions-and-hostservices-ja-1.svg)
+
+<details>
+<summary>Mermaid ???</summary>
+
+```text
 flowchart LR
     M["manifest の宣言"] --> I{"積 (intersection)"}
     U["ユーザー承認"] --> I
@@ -29,6 +34,8 @@ flowchart LR
     G -->|はい| S["入力送出"]
     G -->|いいえ| N["NOT_ACTIVE"]
 ```
+
+</details>
 
 ## 2. コア権限
 

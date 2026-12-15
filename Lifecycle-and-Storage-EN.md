@@ -7,7 +7,12 @@
 
 ## 1. Session lifecycle
 
-```mermaid
+![Diagram](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/lifecycle-and-storage-en-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```text
 stateDiagram-v2
     [*] --> Selected: package selected
     Selected --> Approved: permissions approved
@@ -20,6 +25,8 @@ stateDiagram-v2
     Background --> Released: stop / disconnect / revocation
     Released --> [*]: release → flush → stop
 ```
+
+</details>
 
 ### Normative points
 

@@ -7,7 +7,12 @@
 
 ## 1. セッションのライフサイクル
 
-```mermaid
+![???](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/lifecycle-and-storage-ja-1.svg)
+
+<details>
+<summary>Mermaid ???</summary>
+
+```text
 stateDiagram-v2
     [*] --> Selected: パッケージ選択
     Selected --> Approved: 承認画面で権限を承認
@@ -20,6 +25,8 @@ stateDiagram-v2
     Background --> Released: 終了・切断・剥奪
     Released --> [*]: 解放 → flush → stop
 ```
+
+</details>
 
 ### 規格上の要点
 

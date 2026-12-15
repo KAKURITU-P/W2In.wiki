@@ -79,7 +79,12 @@ W2IN には「公式認定クライアント一覧」のようなものがあり
 
 ## 5. 設計の層
 
-```mermaid
+![???](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/what-is-w2in-ja-1.svg)
+
+<details>
+<summary>Mermaid ???</summary>
+
+```text
 flowchart TB
     P["パッケージ層<br/>.w2in / manifest / 整合性 / 署名"]
     S["セッション層<br/>JSON メッセージ / ack / イベント"]
@@ -90,6 +95,8 @@ flowchart TB
     S --> R
     R --> T --> H
 ```
+
+</details>
 
 - **パッケージ層**と**セッション層**は実装非依存です。
 - **ランタイム層**は能力と制限を強制します。

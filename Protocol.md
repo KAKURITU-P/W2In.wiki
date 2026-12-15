@@ -172,7 +172,12 @@
 
 ## 7. メッセージの流れ
 
-```mermaid
+![???](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/protocol-ja-1.svg)
+
+<details>
+<summary>Mermaid ???</summary>
+
+```text
 sequenceDiagram
     participant P as Input (page)
     participant R as Runtime
@@ -197,6 +202,8 @@ sequenceDiagram
     R->>R: release all held input
     R->>T: flush + stop
 ```
+
+</details>
 
 ## 8. サイズ制限の既知の不整合
 

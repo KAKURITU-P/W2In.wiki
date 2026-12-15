@@ -109,7 +109,7 @@ https://github.com/KAKURITU-P/W2In
 
 - 日英 23 対（46 ページ）の対応と、`_Sidebar` からの到達性をチェックスクリプトで検証。
 - 内部リンクとアンカー: すべて解決。
-- 外部リンク 27 件: すべて HTTP 200 を確認。
+- 外部リンク（規格原文・SDK・GitHub プロフィール・図の SVG など）: すべて HTTP 200 を確認。
 - JSON 例: `manifest.schema.json` / `protocol.schema.json` に対して 34 件が有効。断片として示した 4 件（integrity / permissions の抜粋）は意図的に完全な JSON ではありません。
 - コード例: Chromium 上のテストハーネス（`validation/`）で実行。
   - チュートリアルの `app.js`: 10 項目すべて成功。

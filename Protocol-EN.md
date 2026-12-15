@@ -172,7 +172,12 @@ Details in [Input events](Input-Events-EN).
 
 ## 7. Message flow
 
-```mermaid
+![Diagram](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/protocol-en-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```text
 sequenceDiagram
     participant P as Input (page)
     participant R as Runtime
@@ -197,6 +202,8 @@ sequenceDiagram
     R->>R: release all held input
     R->>T: flush + stop
 ```
+
+</details>
 
 ## 8. Known message-size inconsistency
 

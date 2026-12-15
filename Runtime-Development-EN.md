@@ -24,7 +24,12 @@ A runtime is **not an RDP client**. It need not and must not handle screen conte
 
 ## 2. Host / Input boundary
 
-```mermaid
+![Diagram](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/runtime-development-en-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```text
 flowchart LR
     subgraph Runtime["W2IN Runtime"]
         PR["PackageReader / PackageStore"]
@@ -39,6 +44,8 @@ flowchart LR
     T --> H["Host / remote desktop"]
     S <--> HS
 ```
+
+</details>
 
 - **Input**: HTML/CSS/JS plus a manifest.
 - **Runtime**: validation, approval, permissions, ledger, limits, isolation.

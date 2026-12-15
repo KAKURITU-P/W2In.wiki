@@ -114,7 +114,12 @@ sha256sum hello-input.w2in
 
 ## 6. 検証フロー
 
-```mermaid
+![???](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/integrity-and-signing-ja-1.svg)
+
+<details>
+<summary>Mermaid ???</summary>
+
+```text
 flowchart TD
     A[".w2in を受け取る"] --> B["ZIP 構文・パス・サイズ・エントリ数"]
     B -->|不正| R["拒否"]
@@ -134,6 +139,8 @@ flowchart TD
     J --> K["ユーザー承認"]
     K --> L["インストール / セッション開始"]
 ```
+
+</details>
 
 ## 7. 鍵とパッケージの作成（参照ツール）
 

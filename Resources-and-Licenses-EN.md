@@ -109,7 +109,7 @@ As of 2026-12-15 at reference commit `e985a50`:
 
 - Pairing of 23 Japanese/English pairs (46 pages) and reachability from `_Sidebar` are checked by script.
 - Internal links and anchors: all resolve.
-- 27 external links: all returned HTTP 200.
+- External links (specification sources, SDK, GitHub profiles, diagram SVGs, ...): all returned HTTP 200.
 - JSON examples: 34 validate against `manifest.schema.json` / `protocol.schema.json`. Four excerpts (integrity / permissions fragments) are intentionally not complete JSON.
 - Code examples: executed in a Chromium test harness (`validation/`).
   - Tutorial `app.js`: all 10 checks passed.

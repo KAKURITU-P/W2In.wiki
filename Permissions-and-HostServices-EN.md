@@ -19,7 +19,12 @@ Input delivery       = effective permission ∧ valid execution session (handsha
 - Sending input additionally requires a **foreground execution session**.
 - `capabilities` in `session.ready` are what the runtime implements, not permission grants.
 
-```mermaid
+![Diagram](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/permissions-and-hostservices-en-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```text
 flowchart LR
     M["Manifest declaration"] --> I{"Intersection"}
     U["User approval"] --> I
@@ -29,6 +34,8 @@ flowchart LR
     G -->|yes| S["Input delivery"]
     G -->|no| N["NOT_ACTIVE"]
 ```
+
+</details>
 
 ## 2. Core permissions
 

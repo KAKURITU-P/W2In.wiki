@@ -24,7 +24,12 @@ Runtime は **RDP クライアントではありません**。画面内容や RD
 
 ## 2. Host と Input の境界
 
-```mermaid
+![???](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/runtime-development-ja-1.svg)
+
+<details>
+<summary>Mermaid ???</summary>
+
+```text
 flowchart LR
     subgraph Runtime["W2IN Runtime"]
         PR["PackageReader / PackageStore"]
@@ -39,6 +44,8 @@ flowchart LR
     T --> H["Host / remote desktop"]
     S <--> HS
 ```
+
+</details>
 
 - **Input** は HTML/CSS/JS と manifest。
 - **Runtime** は検証・承認・権限・台帳・制限・分離を担当。

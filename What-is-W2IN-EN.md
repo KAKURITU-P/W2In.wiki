@@ -79,7 +79,12 @@ There is no "certified client list" in W2IN. Within this repository and its publ
 
 ## 5. Layers
 
-```mermaid
+![Diagram](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/what-is-w2in-en-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```text
 flowchart TB
     P["Package layer<br/>.w2in / manifest / integrity / signature"]
     S["Session layer<br/>JSON messages / acks / events"]
@@ -90,6 +95,8 @@ flowchart TB
     S --> R
     R --> T --> H
 ```
+
+</details>
 
 - The **package** and **session** layers are implementation-independent.
 - The **runtime** layer enforces capabilities and limits.

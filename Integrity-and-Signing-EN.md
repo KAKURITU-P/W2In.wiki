@@ -114,7 +114,12 @@ Store signatures, organizational policy and revocation could be added later as *
 
 ## 6. Verification flow
 
-```mermaid
+![Diagram](https://raw.githubusercontent.com/wiki/KAKURITU-P/W2In/diagrams/integrity-and-signing-en-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```text
 flowchart TD
     A["Receive .w2in"] --> B["ZIP syntax, paths, sizes, entry count"]
     B -->|invalid| R["Reject"]
@@ -134,6 +139,8 @@ flowchart TD
     J --> K["User approval"]
     K --> L["Install / start session"]
 ```
+
+</details>
 
 ## 7. Keys and packages (reference tools)
 
